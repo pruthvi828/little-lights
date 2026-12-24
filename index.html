@@ -86,6 +86,7 @@
       scroll-padding-top: env(safe-area-inset-top, 0px);
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
+      overflow-x: clip;
     }
 
     body {
@@ -98,7 +99,7 @@
         linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bot) 100%);
       background-color: var(--bg-mid);
       transition: background 0.55s ease, color 0.4s ease;
-      overflow-x: hidden;
+      overflow-x: clip;
     }
 
     body::before {
@@ -290,9 +291,10 @@
     /* Main Layout */
     .layout {
       display: grid;
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: 18px;
       align-items: start;
+      overflow-x: clip;
     }
 
     /* 3D Tree Stage */
@@ -311,7 +313,7 @@
     .stage-wrap::before {
       content: "";
       position: absolute;
-      inset: -10% -14% -6%;
+      inset: -4% 0 0;
       background: var(--stage-halo);
       pointer-events: none;
       transition: background 0.55s ease;
@@ -514,6 +516,7 @@
     /* Gift Studio Card */
     .studio-card {
       width: 100%;
+      min-width: 0;
       background: var(--card);
       border: 1px solid var(--card-border);
       border-radius: 24px;
@@ -564,6 +567,7 @@
     .preview-box {
       position: relative;
       width: 100%;
+      min-width: 0;
       height: 156px;
       border-radius: 16px;
       background: var(--preview-bg);
@@ -944,6 +948,63 @@
       background: var(--input-bg);
       margin: 6px 0 14px;
       text-align: left;
+    }
+
+    /* Private Owner Access Code Box */
+    .owner-code-box {
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(184, 142, 66, 0.48);
+      background: linear-gradient(145deg, rgba(255, 250, 236, 0.92), rgba(244, 235, 214, 0.72));
+      margin: 4px 0 12px;
+      text-align: center;
+    }
+
+    html[data-theme="eve"] .owner-code-box {
+      background: linear-gradient(145deg, rgba(50, 62, 52, 0.85), rgba(30, 41, 35, 0.82));
+      border-color: rgba(229, 190, 115, 0.42);
+    }
+
+    .owner-code-label {
+      display: block;
+      font-size: 10.5px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--dim);
+      font-weight: 500;
+      margin-bottom: 6px;
+    }
+
+    .owner-code-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .owner-code-value {
+      font: 600 22px/1.2 ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+      letter-spacing: 0.22em;
+      color: var(--accent);
+      padding: 2px 4px 2px 8px;
+      user-select: all;
+      -webkit-user-select: all;
+    }
+
+    .owner-code-note {
+      margin: 6px 0 0;
+      font-size: 11.5px;
+      color: var(--dim);
+      line-height: 1.4;
+    }
+
+    .code-input {
+      text-align: center;
+      text-transform: uppercase;
+      letter-spacing: 0.22em;
+      font-weight: 500;
+      font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
     }
 
     .share-invite-preview {
@@ -1407,13 +1468,20 @@
         <p class="stage-caption" id="read" aria-live="polite">
           <span class="hint-note">Tap a gift to open on December 25</span>
         </p>
-        <div style="margin-top:8px;display:flex;justify-content:center">
+        <div style="margin-top:8px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap">
           <button type="button" class="mini-link-btn" id="shareCurrentBtn" title="Share this tree link">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
               <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
             </svg>
             <span id="shareCurrentLabel">Share tree</span>
+          </button>
+          <button type="button" class="mini-link-btn" id="ownerUnlockBtn" title="Enter your private access code to open wishes" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="4" y="11" width="16" height="9" rx="2"/>
+              <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
+            </svg>
+            <span id="ownerUnlockLabel">Owner code</span>
           </button>
         </div>
       </section>
@@ -1546,6 +1614,7 @@
         <p class="keepsake-message" id="keepsakeMessage" hidden></p>
         <p class="keepsake-detail" id="keepsakeDetail"></p>
         <div class="keepsake-actions">
+          <button type="button" class="share-btn-primary" id="keepsakeUnlockBtn" hidden>Enter owner code</button>
           <button type="button" class="keepsake-remove" id="keepsakeRemove" hidden>Remove gift</button>
           <button type="button" class="keepsake-close" id="keepsakeClose">Close</button>
         </div>
@@ -1575,7 +1644,16 @@
         <div id="createStepShare" hidden>
           <p class="keepsake-kicker">Ready to share</p>
           <h3 class="keepsake-title" id="shareTitle">Your tree is ready!</h3>
-          <p class="keepsake-detail">Send this link to friends so they can tuck wishes under your tree until December&nbsp;25.</p>
+
+          <div class="owner-code-box" id="ownerCodeBox" hidden>
+            <span class="owner-code-label">Private owner access code · keep secret</span>
+            <div class="owner-code-row">
+              <span class="owner-code-value" id="createdAccessCode">------</span>
+              <button type="button" class="mini-link-btn" id="copyCodeBtn">Copy code</button>
+            </div>
+            <p class="owner-code-note">Save this code — you'll need it to open your wishes on December&nbsp;25 (shown once). It is not included in the link sent to friends.</p>
+          </div>
+
           <div class="share-link-box">
             <p class="share-invite-preview" id="shareInvitePreview"></p>
             <span class="share-link-text" id="shareLinkText"></span>
@@ -1587,6 +1665,25 @@
             <button type="button" class="share-btn-link" id="copyShareBtn">Copy link only</button>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Owner Access Code Unlock Modal -->
+  <div class="keepsake-backdrop" id="ownerCodeBackdrop" aria-hidden="true" inert>
+    <div class="keepsake-card" role="dialog" aria-modal="true" aria-labelledby="unlockTitle">
+      <div class="keepsake-ribbon" style="background:#274334;--modal-ribbon:#e5be68"></div>
+      <button type="button" class="modal-x" id="unlockX" aria-label="Close">&times;</button>
+      <div class="keepsake-body">
+        <div class="wax-seal" style="--modal-ribbon:#274334" aria-hidden="true">✦</div>
+        <p class="keepsake-kicker">Tree owner</p>
+        <h3 class="keepsake-title" id="unlockTitle">Enter access code</h3>
+        <p class="keepsake-detail">Enter the 6-character code you saved when creating this tree to open wishes on December&nbsp;25.</p>
+        <form class="create-form" id="unlockForm" novalidate>
+          <input class="field code-input" id="unlockCodeInput" placeholder="XXXXXX" aria-label="Owner access code" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+          <p class="form-notice" id="unlockNotice" role="alert" aria-live="polite"></p>
+          <button type="submit" class="submit-btn" id="unlockSubmitBtn">Unlock my tree</button>
+        </form>
       </div>
     </div>
   </div>
@@ -1603,7 +1700,35 @@
       const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_ScJVbRrslYo2Rge96YIAAw_mXhzWlnT';
       const STORAGE_KEY = 'little-lights-gifts-v1';
       const LOCAL_TREES_KEY = 'little-lights-trees-v1';
+      const OWNER_CODES_KEY = 'little-lights-owner-codes-v1';
       const THEME_KEY = 'little-lights-theme-v1';
+
+      function loadOwnerCodes() {
+        try { return JSON.parse(safeReadLS(OWNER_CODES_KEY) || '{}') || {}; } catch { return {}; }
+      }
+
+      function getSavedOwnerCode(slug = activeTreeSlug) {
+        if (!slug || slug === 'main') return '';
+        return String(loadOwnerCodes()[slug] || '').trim().toUpperCase();
+      }
+
+      function saveOwnerCode(slug, code) {
+        if (!slug || slug === 'main' || !code) return;
+        const all = loadOwnerCodes();
+        all[slug] = String(code).trim().toUpperCase();
+        safeWriteLS(OWNER_CODES_KEY, JSON.stringify(all));
+      }
+
+      function refreshOwnerBadge() {
+        const btn = $('ownerUnlockBtn');
+        if (!btn) return;
+        const isPersonal = activeTreeSlug && activeTreeSlug !== 'main';
+        btn.hidden = !isPersonal;
+        if (isPersonal) {
+          const hasCode = Boolean(getSavedOwnerCode(activeTreeSlug));
+          $('ownerUnlockLabel').textContent = hasCode ? 'Owner ready' : 'Owner code';
+        }
+      }
       const VALID_SHAPES = new Set(['cube', 'tall', 'round']);
       const VALID_PATTERNS = new Set(['plain', 'dots', 'stripes', 'plaid', 'stars', 'chevron']);
       const MAX_TREE_GIFTS = 39;
@@ -1643,6 +1768,7 @@
           $('treeSubtitle').textContent = 'Wrap a small gift and tuck it beneath the tree. Every ribbon unties on December 25.';
           $('makeOwnSub').textContent = 'Just add your name and send the link to friends.';
         }
+        refreshOwnerBadge();
       }
 
       function makeSlugFromName(name) {
@@ -1965,16 +2091,20 @@
       let lastFocusedEl = null;
 
       async function fetchMessageFromServer(giftId) {
-        if (!sb) return null;
-        if (unlockedMessages.has(giftId)) return unlockedMessages.get(giftId);
-        const { data, error } = await sb
-          .from('gift_messages')
-          .select('message')
-          .eq('gift_id', giftId)
-          .maybeSingle();
-        if (error || !data || !data.message) return null;
-        unlockedMessages.set(giftId, data.message);
-        return data.message;
+        if (!sb) return { status: 'error' };
+        if (unlockedMessages.has(giftId)) {
+          return { status: 'open', message: unlockedMessages.get(giftId) };
+        }
+        const code = activeTreeSlug !== 'main' ? getSavedOwnerCode(activeTreeSlug) : null;
+        const { data, error } = await sb.rpc('open_gift_message', {
+          p_gift_id: giftId,
+          p_code: code || null
+        });
+        if (error || !data) return { status: 'sealed' };
+        if (data.status === 'open' && data.message) {
+          unlockedMessages.set(giftId, data.message);
+        }
+        return data;
       }
 
       function openKeepsake(giftObj, triggerEl) {
@@ -1991,11 +2121,13 @@
         const msg = $('keepsakeMessage');
         const detail = $('keepsakeDetail');
         const removeBtn = $('keepsakeRemove');
+        const unlockBtn = $('keepsakeUnlockBtn');
 
         ribbon.style.background = safeHex(g.c || '#a4bfa4');
         ribbon.style.setProperty('--modal-ribbon', safeHex(g.r || '#e5be68'));
         seal.style.setProperty('--modal-ribbon', safeHex(g.r || '#b63a43'));
         removeBtn.textContent = 'Remove gift';
+        unlockBtn.hidden = true;
 
         const showSealed = () => {
           seal.textContent = '✦';
@@ -2007,6 +2139,17 @@
             ? `Opens in ${formatCountdown(remaining)}.`
             : 'Still sealed until midnight on December\u00a025 (IST).';
           removeBtn.hidden = !isLocalMode;
+          unlockBtn.hidden = true;
+        };
+
+        const showLocked = () => {
+          seal.textContent = '✦';
+          kicker.textContent = 'Private tree';
+          title.textContent = 'Owner code required';
+          msg.hidden = true;
+          detail.textContent = `Enter ${possessive(activeTreeOwner || 'the owner')} private access code to open wishes on this tree.`;
+          removeBtn.hidden = true;
+          unlockBtn.hidden = false;
         };
 
         const showOpened = text => {
@@ -2018,6 +2161,7 @@
           const dateStr = new Date(g.t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
           detail.textContent = `Wrapped on ${dateStr}`;
           removeBtn.hidden = !isLocalMode;
+          unlockBtn.hidden = true;
         };
 
         if (!open) {
@@ -2025,7 +2169,7 @@
         } else if (isLocalMode) {
           showOpened(g.m);
         } else {
-          // Server RLS enforces Dec 25 IST even if the local device clock changes
+          // Server RPC enforces BOTH Dec 25 IST and hashed owner access code for personal trees
           seal.textContent = '✦';
           kicker.textContent = 'Untying ribbon...';
           title.textContent = 'December 25';
@@ -2033,11 +2177,13 @@
           detail.textContent = 'Checking seal with the tree...';
           removeBtn.hidden = true;
           const targetId = g.id;
-          fetchMessageFromServer(targetId).then(serverMsg => {
+          fetchMessageFromServer(targetId).then(res => {
             if (!activeModalGift || activeModalGift.gift?.id !== targetId) return;
-            if (serverMsg) {
-              showOpened(serverMsg);
-              setCaption(serverMsg);
+            if (res && res.status === 'open' && res.message) {
+              showOpened(res.message);
+              setCaption(res.message);
+            } else if (res && res.status === 'locked') {
+              showLocked();
             } else {
               showSealed();
             }
@@ -2091,6 +2237,89 @@
         if (e.key === 'Escape') {
           if ($('keepsakeBackdrop').classList.contains('open')) closeKeepsake();
           if ($('createBackdrop').classList.contains('open')) closeCreateModal();
+          if ($('ownerCodeBackdrop').classList.contains('open')) closeUnlockModal();
+        }
+      });
+
+      // Owner Access Code Unlock modal
+      let lastUnlockTrigger = null;
+      let createdAccessCodeVal = '';
+
+      function openUnlockModal(triggerEl) {
+        lastUnlockTrigger = triggerEl || document.activeElement;
+        $('unlockNotice').textContent = '';
+        $('unlockNotice').classList.remove('ok');
+        $('unlockCodeInput').value = getSavedOwnerCode(activeTreeSlug);
+        const modal = $('ownerCodeBackdrop');
+        modal.removeAttribute('inert');
+        modal.classList.add('open');
+        modal.setAttribute('aria-hidden', 'false');
+        setTimeout(() => $('unlockCodeInput').focus({ preventScroll: true }), 40);
+      }
+
+      function closeUnlockModal() {
+        const modal = $('ownerCodeBackdrop');
+        if (lastUnlockTrigger && typeof lastUnlockTrigger.focus === 'function' && !modal.contains(lastUnlockTrigger)) {
+          lastUnlockTrigger.focus({ preventScroll: true });
+        } else if (document.activeElement && modal.contains(document.activeElement)) {
+          document.activeElement.blur();
+        }
+        modal.classList.remove('open');
+        modal.setAttribute('aria-hidden', 'true');
+        modal.setAttribute('inert', '');
+      }
+
+      $('ownerUnlockBtn').addEventListener('click', e => openUnlockModal(e.currentTarget));
+      $('keepsakeUnlockBtn').addEventListener('click', () => {
+        closeKeepsake();
+        openUnlockModal($('ownerUnlockBtn'));
+      });
+      $('unlockX').addEventListener('click', closeUnlockModal);
+      $('ownerCodeBackdrop').addEventListener('click', e => {
+        if (e.target === $('ownerCodeBackdrop')) closeUnlockModal();
+      });
+      $('unlockCodeInput').addEventListener('input', () => {
+        if ($('unlockNotice').textContent) { $('unlockNotice').textContent = ''; $('unlockNotice').classList.remove('ok'); }
+      });
+
+      $('unlockForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const notice = $('unlockNotice');
+        notice.classList.remove('ok');
+        const code = $('unlockCodeInput').value.replace(/\s+/g, '').toUpperCase();
+        if (!code) {
+          notice.textContent = 'Enter your 6-character access code.';
+          $('unlockCodeInput').focus();
+          return;
+        }
+        const btn = $('unlockSubmitBtn');
+        btn.disabled = true;
+        try {
+          if (sb && !isLocalMode) {
+            const { data: ok, error } = await sb.rpc('verify_tree_code', {
+              p_slug: activeTreeSlug,
+              p_code: code
+            });
+            if (error) throw error;
+            if (!ok) {
+              notice.textContent = "That code didn't match. Please double-check and try again.";
+              return;
+            }
+          }
+          saveOwnerCode(activeTreeSlug, code);
+          unlockedMessages.clear();
+          refreshOwnerBadge();
+          notice.textContent = isOpenYet()
+            ? 'Unlocked! Tap any gift to read your wishes.'
+            : 'Code saved! Wishes will unlock here on December 25.';
+          notice.classList.add('ok');
+          playPlaceChime();
+          setTimeout(closeUnlockModal, 900);
+        } catch (err) {
+          console.error('Verify code failed:', err);
+          notice.textContent = 'Could not verify code right now. Please try again.';
+        } finally {
+          btn.disabled = false;
         }
       });
 
@@ -2121,10 +2350,13 @@
 
       function openCreateModal(triggerEl) {
         lastCreateTrigger = triggerEl || document.activeElement;
+        createdAccessCodeVal = '';
+        $('ownerCodeBox').hidden = true;
         $('createNotice').textContent = '';
         $('createSeal').textContent = '✦';
         $('createStepForm').hidden = false;
         $('createStepShare').hidden = true;
+        $('copyCodeBtn').textContent = 'Copy code';
         $('copyInviteBtn').textContent = 'Copy invite message';
         $('copyShareBtn').textContent = 'Copy link only';
         const modal = $('createBackdrop');
@@ -2196,26 +2428,18 @@
         notice.textContent = '';
 
         let finalSlug = '';
+        let accessCode = '';
         try {
           if (sb && !isLocalMode) {
-            for (let attempt = 0; attempt < 5; attempt++) {
-              const candidate = makeSlugFromName(name);
-              const { data, error } = await sb
-                .from('trees')
-                .insert({
-                  slug: candidate,
-                  owner_name: name,
-                  subtitle: `Wrap a small gift and tuck it beneath ${possessive(name)} tree. Every ribbon unties on December 25.`
-                })
-                .select('slug, owner_name')
-                .single();
-              if (!error && data && data.slug) {
-                finalSlug = data.slug;
-                break;
-              }
-              if (error && error.code === '23505') continue; // retry slug collision
-              throw error || new Error('Could not create tree');
-            }
+            const { data, error } = await sb.rpc('create_tree', {
+              p_owner_name: name,
+              p_subtitle: `Wrap a small gift and tuck it beneath ${possessive(name)} tree. Every ribbon unties on December 25.`
+            });
+            if (error) throw error;
+            const row = Array.isArray(data) ? data[0] : data;
+            if (!row || !row.slug) throw new Error('Could not create tree');
+            finalSlug = row.slug;
+            accessCode = row.access_code || '';
           } else {
             finalSlug = makeSlugFromName(name);
             saveLocalTree(finalSlug, name);
@@ -2224,6 +2448,14 @@
 
           createdOwnerName = name;
           createdShareUrl = buildTreeUrl(finalSlug);
+          createdAccessCodeVal = accessCode;
+          if (accessCode) {
+            saveOwnerCode(finalSlug, accessCode);
+            $('createdAccessCode').textContent = accessCode;
+            $('ownerCodeBox').hidden = false;
+          } else {
+            $('ownerCodeBox').hidden = true;
+          }
           $('createSeal').textContent = (name[0] || 'L').toUpperCase();
           $('shareTitle').textContent = `${possessive(name)} tree is ready!`;
           $('shareInvitePreview').textContent = `🎄 Happy Christmas from ${name}!\nLeave a little wish under ${possessive(name)} tree — it opens on December 25.`;
@@ -2240,6 +2472,13 @@
         } finally {
           btn.disabled = false;
         }
+      });
+
+      $('copyCodeBtn').addEventListener('click', async () => {
+        if (!createdAccessCodeVal) return;
+        const ok = await copyTextSafe(createdAccessCodeVal);
+        $('copyCodeBtn').textContent = ok ? 'Copied!' : 'Select code';
+        setTimeout(() => { $('copyCodeBtn').textContent = 'Copy code'; }, 2200);
       });
 
       $('copyInviteBtn').addEventListener('click', async () => {
