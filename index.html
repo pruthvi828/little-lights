@@ -1439,7 +1439,7 @@
         <div class="preview-box" id="previewBox" aria-label="Live 3D gift preview. Drag to rotate.">
           <div id="previewCanvasWrap"></div>
           <div class="preview-badge">
-            <span class="preview-tag-label" id="previewTag">For Christmas morning</span>
+            <span class="preview-tag-label" id="previewTag">Mystery gift</span>
             <span>Drag to turn</span>
           </div>
         </div>
@@ -1512,10 +1512,10 @@
 
           <div class="control-group">
             <label class="control-label" for="n">
-              <span>From</span>
+              <span>From (optional · stays hidden)</span>
               <span class="counter" id="nameCount">0 / 30</span>
             </label>
-            <input class="field" id="n" placeholder="Your name" maxlength="30" autocomplete="name" required>
+            <input class="field" id="n" placeholder="Leave blank for Secret Santa" maxlength="30" autocomplete="off">
           </div>
 
           <div class="control-group">
@@ -1748,14 +1748,11 @@
 
       function sanitizeGift(raw, fallbackId) {
         if (!raw || typeof raw !== 'object') return null;
-        const n = String(raw.sender_name ?? raw.n ?? '').trim().slice(0, 30);
-        if (!n) return null;
         const m = String(raw.message ?? raw.m ?? '').trim().slice(0, 200);
         const createdMs = raw.created_at ? Date.parse(raw.created_at) : Number(raw.t);
         const t = Number.isFinite(createdMs) ? createdMs : Date.now();
         return {
           id: String(raw.id || fallbackId || `${t}-${Math.random().toString(36).slice(2, 7)}`),
-          n,
           m,
           c: safeHex(raw.box_color ?? raw.c),
           r: safeHex(raw.ribbon_color ?? raw.r),
@@ -2010,10 +2007,13 @@
         seal.style.setProperty('--modal-ribbon', safeHex(g.r || '#b63a43'));
         removeBtn.textContent = 'Remove gift';
 
+        const giftIndex = gifts.findIndex(x => x.id === g.id);
+        const giftLabel = giftIndex >= 0 ? `Mystery gift #${giftIndex + 1}` : 'A mystery gift';
+
         const showSealed = () => {
-          seal.textContent = (g.n[0] || 'G').toUpperCase();
+          seal.textContent = '✦';
           kicker.textContent = 'Sealed keepsake';
-          title.textContent = `A gift from ${g.n}`;
+          title.textContent = giftLabel;
           msg.hidden = true;
           const remaining = OPEN.getTime() - Date.now();
           detail.textContent = remaining > 0
@@ -2023,9 +2023,9 @@
         };
 
         const showOpened = text => {
-          seal.textContent = (g.n[0] || 'G').toUpperCase();
+          seal.textContent = '✦';
           kicker.textContent = 'Opened for Christmas';
-          title.textContent = `From ${g.n}`;
+          title.textContent = 'A wish for you';
           msg.textContent = text;
           msg.hidden = false;
           const dateStr = new Date(g.t).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
@@ -2046,9 +2046,9 @@
           showOpened(g.m);
         } else {
           // Server RLS enforces Dec 25 IST even if the local device clock changes
-          seal.textContent = (g.n[0] || 'G').toUpperCase();
+          seal.textContent = '✦';
           kicker.textContent = 'Untying ribbon...';
-          title.textContent = `From ${g.n}`;
+          title.textContent = giftLabel;
           msg.hidden = true;
           detail.textContent = 'Checking seal with the tree...';
           removeBtn.hidden = true;
@@ -2057,7 +2057,7 @@
             if (!activeModalGift || activeModalGift.gift?.id !== targetId) return;
             if (serverMsg) {
               showOpened(serverMsg);
-              setCaption(`${serverMsg} — ${g.n}`);
+              setCaption(serverMsg);
             } else {
               showSealed();
             }
@@ -2337,7 +2337,7 @@
 
           const nm = document.createElement('span');
           nm.className = 'chip-name';
-          nm.textContent = g.n;
+          nm.textContent = `Gift ${idx + 1}`;
 
           chip.append(sw, nm);
           chip.addEventListener('click', () => {
@@ -2386,10 +2386,7 @@
       const nameInput = $('n');
       const msgInput = $('m');
       nameInput.addEventListener('input', () => {
-        const len = nameInput.value.length;
-        $('nameCount').textContent = `${len} / 30`;
-        const trimmed = nameInput.value.trim();
-        $('previewTag').textContent = trimmed ? `From ${trimmed}` : 'For Christmas morning';
+        $('nameCount').textContent = `${nameInput.value.length} / 30`;
         if ($('formNotice').textContent) { $('formNotice').textContent = ''; $('formNotice').classList.remove('ok'); }
       });
       msgInput.addEventListener('input', () => {
@@ -3374,8 +3371,8 @@
             renderGiftRail();
             setCaption(
               opened
-                ? `${ud.gift.m} — ${ud.gift.n}`
-                : `A gift from ${ud.gift.n}. It opens on December 25.`
+                ? (ud.gift.m || 'Opening this wish...')
+                : 'A mystery gift. It opens on December 25.'
             );
           } else {
             setCaption('A decorative keepsake under the tree.', true);
@@ -3639,7 +3636,7 @@
 
           const { data, error } = await sb
             .from('gifts')
-            .select('id, tree_slug, sender_name, box_color, ribbon_color, shape, pattern, created_at')
+            .select('id, tree_slug, box_color, ribbon_color, shape, pattern, created_at')
             .eq('tree_slug', activeTreeSlug)
             .order('created_at', { ascending: true });
 
@@ -3669,7 +3666,7 @@
                 const incoming = sanitizeGift(payload.new, payload.new?.id);
                 if (incoming && mergeGiftSorted(incoming)) {
                   onGiftsUpdated(incoming.id);
-                  setCaption(`New gift placed by ${incoming.n}.`);
+                  setCaption('A new mystery gift just appeared under the tree.');
                   if (soundEnabled) playPlaceChime();
                 }
               }
@@ -3703,14 +3700,9 @@
         e.preventDefault();
         const notice = $('formNotice');
         notice.classList.remove('ok');
-        const name = nameInput.value.trim().slice(0, 30);
+        const name = nameInput.value.trim().slice(0, 30) || 'Secret Santa';
         const message = msgInput.value.trim().slice(0, 200);
 
-        if (!name) {
-          notice.textContent = 'Please add your name before placing your gift.';
-          nameInput.focus();
-          return;
-        }
         if (!message) {
           notice.textContent = 'Write a short message to tuck inside the box.';
           msgInput.focus();
@@ -3744,13 +3736,12 @@
               ? `Wrapped & placed under ${possessive(activeTreeOwner)} tree!`
               : 'Wrapped & placed on the shared tree!';
             setCaption(isOpenYet()
-              ? `Placed under the tree — tap ${name}’s gift to untie it.`
-              : `Wrapped by ${name} — sealed until December 25.`);
+              ? 'A new wish is under the tree — tap to untie it.'
+              : 'A mystery gift is tucked under the tree — sealed until December 25.');
           } else {
             const t = Date.now();
             const g = {
               id: `${t}-${Math.random().toString(36).slice(2, 7)}`,
-              n: name,
               m: message,
               c: safeHex(state.c),
               r: safeHex(state.r),
@@ -3764,8 +3755,8 @@
             onGiftsUpdated(g.id);
             notice.textContent = 'Wrapped & saved on this device.';
             setCaption(isOpenYet()
-              ? `Placed under the tree — tap ${name}’s gift to open it.`
-              : `Placed under the tree — sealed until December 25.`);
+              ? 'A new wish is under the tree — tap to open it.'
+              : 'A mystery gift is tucked under the tree — sealed until December 25.');
           }
           notice.classList.add('ok');
           $('makeOwnBanner').hidden = false;
@@ -3775,7 +3766,7 @@
           msgInput.value = '';
           $('nameCount').textContent = '0 / 30';
           $('msgCount').textContent = '0 / 200';
-          $('previewTag').textContent = 'For Christmas morning';
+          $('previewTag').textContent = 'Mystery gift';
           syncBoxColor(state.c);
           syncRibbonColor(state.r);
         } catch (err) {
