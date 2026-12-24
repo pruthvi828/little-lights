@@ -1833,12 +1833,12 @@
       }
 
       function getSavedOwnerCode(slug = activeTreeSlug) {
-        if (!slug || slug === 'main') return '';
+        if (!slug) return '';
         return String(loadOwnerCodes()[slug] || '').trim().toUpperCase();
       }
 
       function saveOwnerCode(slug, code) {
-        if (!slug || slug === 'main' || !code) return;
+        if (!slug || !code) return;
         const all = loadOwnerCodes();
         all[slug] = String(code).trim().toUpperCase();
         safeWriteLS(OWNER_CODES_KEY, JSON.stringify(all));
@@ -1847,12 +1847,9 @@
       function refreshOwnerBadge() {
         const btn = $('ownerUnlockBtn');
         if (!btn) return;
-        const isPersonal = activeTreeSlug && activeTreeSlug !== 'main';
-        btn.hidden = !isPersonal;
-        if (isPersonal) {
-          const hasCode = Boolean(getSavedOwnerCode(activeTreeSlug));
-          $('ownerUnlockLabel').textContent = hasCode ? 'Owner ready' : 'Owner code';
-        }
+        btn.hidden = false;
+        const hasCode = Boolean(getSavedOwnerCode(activeTreeSlug));
+        $('ownerUnlockLabel').textContent = hasCode ? 'Owner ready' : 'Owner code';
       }
       const VALID_SHAPES = new Set(['cube', 'tall', 'round']);
       const VALID_PATTERNS = new Set(['plain', 'dots', 'stripes', 'plaid', 'stars', 'chevron']);
@@ -2220,7 +2217,7 @@
         if (unlockedMessages.has(giftId)) {
           return { status: 'open', message: unlockedMessages.get(giftId) };
         }
-        const code = activeTreeSlug !== 'main' ? getSavedOwnerCode(activeTreeSlug) : null;
+        const code = getSavedOwnerCode(activeTreeSlug);
         const { data, error } = await sb.rpc('open_gift_message', {
           p_gift_id: giftId,
           p_code: code || null
