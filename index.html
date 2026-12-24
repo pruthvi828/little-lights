@@ -242,6 +242,7 @@
       font: italic 500 clamp(42px, 8vw, 56px)/1.04 'Cormorant Garamond', Georgia, serif;
       letter-spacing: -0.015em;
       color: var(--fg);
+      text-wrap: balance;
     }
 
     .subtitle {
@@ -249,6 +250,119 @@
       font-size: 14px;
       color: var(--dim);
       max-width: 36ch;
+      text-wrap: balance;
+    }
+
+    button:active:not(:disabled),
+    .share-btn-secondary:active {
+      transform: scale(0.97) !important;
+    }
+
+    /* Matching silhouette loader shown until first WebGL frame */
+    .stage-loader {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      pointer-events: none;
+      transition: opacity 0.45s cubic-bezier(0.23, 1, 0.32, 1);
+      z-index: 2;
+    }
+
+    .stage-loader.done {
+      opacity: 0;
+    }
+
+    .ld-star {
+      width: 18px;
+      height: 18px;
+      background: #e5be68;
+      clip-path: polygon(50% 0%, 62% 36%, 100% 38%, 70% 60%, 80% 98%, 50% 76%, 20% 98%, 30% 60%, 0% 38%, 38% 36%);
+      margin-bottom: -2px;
+      animation: ldPulse 1.4s ease-in-out infinite;
+    }
+
+    .ld-tier {
+      height: 16px;
+      border-radius: 50% / 30% 30% 70% 70%;
+      background: #eab4bc;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.06);
+      animation: ldPulse 1.4s ease-in-out infinite;
+    }
+
+    .ld-t1 { width: 40px; animation-delay: 0.08s; }
+    .ld-t2 { width: 66px; margin-top: -5px; animation-delay: 0.16s; background: #e7aeb7; }
+    .ld-t3 { width: 92px; margin-top: -5px; animation-delay: 0.24s; background: #e5a9b2; }
+    .ld-t4 { width: 118px; margin-top: -5px; animation-delay: 0.32s; background: #e2a4ad; }
+    .ld-base { width: 150px; height: 10px; border-radius: 99px; background: #f4efe7; border: 1px solid rgba(184, 142, 66, 0.45); margin-top: 8px; }
+
+    @keyframes ldPulse {
+      0%, 100% { opacity: 0.55; transform: translateY(0); }
+      50% { opacity: 1; transform: translateY(-2px); }
+    }
+
+    .webview-warn {
+      margin: 8px 0 0;
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: rgba(158, 59, 68, 0.10);
+      color: var(--danger);
+      font-size: 11.5px;
+      line-height: 1.35;
+    }
+
+    .faq-list {
+      text-align: left;
+      display: grid;
+      gap: 0;
+      margin: 8px 0 14px;
+      border-top: 1px solid var(--card-border);
+    }
+
+    .faq-item {
+      border-bottom: 1px solid var(--card-border);
+      padding: 11px 0;
+    }
+
+    .faq-item summary {
+      list-style: none;
+      cursor: pointer;
+      font: 500 14px/1.35 'Jost', sans-serif;
+      color: var(--fg);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .faq-item summary::-webkit-details-marker { display: none; }
+    .faq-item summary::after { content: "+"; color: var(--gold); font-size: 18px; line-height: 1; }
+    .faq-item[open] summary::after { content: "−"; }
+
+    .faq-item p {
+      margin: 7px 0 2px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--dim);
+    }
+
+    .footer-link {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+      padding: 0 2px;
+    }
+
+    .footer-link:hover {
+      color: var(--fg);
     }
 
     .status-meta {
@@ -1526,7 +1640,16 @@
     <main class="layout">
       <section class="stage-column" aria-label="Interactive 3D Christmas tree">
         <div class="stage-wrap">
-          <div id="stage" tabindex="0" role="application" aria-label="3D Christmas tree. Drag or use arrow keys to turn, tap a gift to inspect."></div>
+          <div id="stage" tabindex="0" role="application" aria-label="3D Christmas tree. Drag or use arrow keys to turn, tap a gift to inspect.">
+            <div class="stage-loader" id="stageLoader" aria-hidden="true">
+              <div class="ld-star"></div>
+              <div class="ld-tier ld-t1"></div>
+              <div class="ld-tier ld-t2"></div>
+              <div class="ld-tier ld-t3"></div>
+              <div class="ld-tier ld-t4"></div>
+              <div class="ld-base"></div>
+            </div>
+          </div>
         </div>
         <p class="stage-caption" id="read" aria-live="polite">
           <span class="hint-note">Tap a gift to open on December 25</span>
@@ -1669,7 +1792,7 @@
       </aside>
     </main>
 
-    <footer>Gifts placed beneath Little Lights stay sealed until midnight on December 25, 2026.</footer>
+    <footer>Gifts placed beneath Little Lights stay sealed until midnight on December 25, 2026. · <button type="button" class="footer-link" id="howItWorksBtn">How it works</button></footer>
   </div>
 
   <!-- Keepsake Card Modal -->
@@ -1721,8 +1844,10 @@
             <div class="owner-code-row">
               <span class="owner-code-value" id="createdAccessCode">------</span>
               <button type="button" class="mini-link-btn" id="copyCodeBtn">Copy code</button>
+              <button type="button" class="mini-link-btn" id="saveCodeCardBtn">Save card</button>
             </div>
             <p class="owner-code-note">Save this code — you'll need it to open your wishes on December&nbsp;25 (shown once). It is not included in the link sent to friends.</p>
+            <p class="webview-warn" id="webviewWarn" hidden>You're inside an in-app browser. Screenshot or save your code card before closing this tab.</p>
           </div>
 
           <div class="share-link-box">
@@ -1732,6 +1857,7 @@
           <div class="share-actions">
             <button type="button" class="share-btn-primary" id="copyInviteBtn">Copy invite message</button>
             <button type="button" class="share-btn-secondary" id="nativeShareBtn">Share</button>
+            <button type="button" class="share-btn-secondary" id="storyCardBtn">Story card</button>
             <a class="share-btn-secondary" id="openTreeLink" href="?tree=main">Open my tree</a>
             <button type="button" class="share-btn-link" id="copyShareBtn">Copy link only</button>
           </div>
@@ -1761,6 +1887,38 @@
           <p class="form-notice" id="findTreeNotice" role="alert" aria-live="polite"></p>
           <button type="submit" class="submit-btn" id="findTreeSubmitBtn">Open my tree</button>
         </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- How It Works / FAQ Modal -->
+  <div class="keepsake-backdrop" id="faqBackdrop" aria-hidden="true" inert>
+    <div class="keepsake-card" role="dialog" aria-modal="true" aria-labelledby="faqTitle">
+      <div class="keepsake-ribbon" style="background:#e5b0b6;--modal-ribbon:#274334"></div>
+      <button type="button" class="modal-x" id="faqX" aria-label="Close">&times;</button>
+      <div class="keepsake-body">
+        <div class="wax-seal" style="--modal-ribbon:#274334" aria-hidden="true">✦</div>
+        <p class="keepsake-kicker">Guide</p>
+        <h3 class="keepsake-title" id="faqTitle">How it works</h3>
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary>How do I make my own tree?</summary>
+            <p>Tap “+ Make yours”, enter your name, and copy your invite link or Story card. Send it to friends so they can tuck gifts right in front of your tree.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Can anyone else read my wishes?</summary>
+            <p>No. Every wish stays locked on the server until midnight on December 25 (IST), and can only be opened with your private 6-character owner access code.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Where do I find my tree again?</summary>
+            <p>Tap “My tree” below the tree on the same phone or browser to see your saved trees and gift counts, or paste your tree link and access code on any device.</p>
+          </details>
+          <details class="faq-item">
+            <summary>Why don’t access codes use 0, 1, O, or I?</summary>
+            <p>To keep codes easy to read and type without confusing look-alike letters and numbers. Codes are stored as one-way hashes, so save yours right when creating a tree.</p>
+          </details>
+        </div>
+        <button type="button" class="keepsake-close" id="faqClose">Got it</button>
       </div>
     </div>
   </div>
@@ -2361,8 +2519,201 @@
           if ($('createBackdrop').classList.contains('open')) closeCreateModal();
           if ($('ownerCodeBackdrop').classList.contains('open')) closeUnlockModal();
           if ($('myTreeBackdrop').classList.contains('open')) closeMyTreeModal();
+          if ($('faqBackdrop').classList.contains('open')) closeFaqModal();
         }
       });
+
+      // Minimal FAQ modal
+      let lastFaqTrigger = null;
+      function openFaqModal(triggerEl) {
+        lastFaqTrigger = triggerEl || document.activeElement;
+        const modal = $('faqBackdrop');
+        modal.removeAttribute('inert');
+        modal.classList.add('open');
+        modal.setAttribute('aria-hidden', 'false');
+        $('faqClose').focus({ preventScroll: true });
+      }
+      function closeFaqModal() {
+        const modal = $('faqBackdrop');
+        if (lastFaqTrigger && typeof lastFaqTrigger.focus === 'function' && !modal.contains(lastFaqTrigger)) {
+          lastFaqTrigger.focus({ preventScroll: true });
+        } else if (document.activeElement && modal.contains(document.activeElement)) {
+          document.activeElement.blur();
+        }
+        modal.classList.remove('open');
+        modal.setAttribute('aria-hidden', 'true');
+        modal.setAttribute('inert', '');
+      }
+      $('howItWorksBtn').addEventListener('click', e => openFaqModal(e.currentTarget));
+      $('faqX').addEventListener('click', closeFaqModal);
+      $('faqClose').addEventListener('click', closeFaqModal);
+      $('faqBackdrop').addEventListener('click', e => { if (e.target === $('faqBackdrop')) closeFaqModal(); });
+
+      // Detect in-app browsers (Instagram / TikTok / Facebook / WhatsApp WebView)
+      function isInAppBrowser() {
+        return /Instagram|FBAN|FBAV|TikTok|BytedanceWebview|Line\/|Twitter|Snapchat/i.test(navigator.userAgent || '');
+      }
+
+      // Downloadable vertical Story / Status card (1080×1920) & private code card (960×540)
+      function drawStylizedTree(ctx, cx, baseY, scale, isDark) {
+        ctx.save();
+        ctx.translate(cx, baseY);
+        ctx.scale(scale, scale);
+        // Plinth
+        ctx.fillStyle = isDark ? '#cfc2b2' : '#f8f5ef';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 210, 46, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#d8b56b';
+        ctx.lineWidth = 4;
+        ctx.stroke();
+        // Trunk
+        ctx.fillStyle = '#6b4d3b';
+        ctx.fillRect(-18, -58, 36, 56);
+        // 6 scalloped blush felt tiers
+        const cols = ['#df9fa9', '#e3a6b0', '#e6adb6', '#eab4bc', '#eebec5', '#f2c8ce'];
+        for (let i = 0; i < 6; i++) {
+          const y = -48 - i * 64;
+          const w = 175 - i * 24;
+          const h = 86 - i * 6;
+          ctx.fillStyle = cols[i];
+          ctx.beginPath();
+          ctx.moveTo(0, y - h);
+          ctx.quadraticCurveTo(w * 0.58, y - h * 0.42, w, y);
+          ctx.quadraticCurveTo(w * 0.5, y + 18, 0, y + 14);
+          ctx.quadraticCurveTo(-w * 0.5, y + 18, -w, y);
+          ctx.quadraticCurveTo(-w * 0.58, y - h * 0.42, 0, y - h);
+          ctx.closePath();
+          ctx.fill();
+          // Tiny warm lights
+          for (let j = -1; j <= 1; j++) {
+            const lx = j * w * 0.48;
+            const ly = y - h * 0.24;
+            const glow = ctx.createRadialGradient(lx, ly, 1, lx, ly, isDark ? 24 : 12);
+            glow.addColorStop(0, '#fff3c8');
+            glow.addColorStop(1, 'rgba(255,214,120,0)');
+            ctx.fillStyle = glow;
+            ctx.beginPath(); ctx.arc(lx, ly, isDark ? 24 : 12, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#fff5d6';
+            ctx.beginPath(); ctx.arc(lx, ly, 4.5, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+        // Star topper
+        const sy = -476;
+        ctx.fillStyle = '#e5be68';
+        ctx.beginPath();
+        for (let i = 0; i < 10; i++) {
+          const a = (i * Math.PI) / 5 - Math.PI / 2;
+          const r = i % 2 ? 17 : 40;
+          const px = Math.cos(a) * r;
+          const py = sy + Math.sin(a) * r;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function downloadCanvasImage(canvas, filename, mime = 'image/jpeg') {
+        return new Promise(resolve => {
+          canvas.toBlob(async blob => {
+            if (!blob) { resolve(false); return; }
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1500);
+            resolve(true);
+          }, mime, 0.92);
+        });
+      }
+
+      async function generateStoryCard(ownerName, shareUrl) {
+        const c = document.createElement('canvas');
+        c.width = 1080; c.height = 1920;
+        const ctx = c.getContext('2d');
+        const isDark = theme === 'eve';
+        const grad = ctx.createLinearGradient(0, 0, 0, 1920);
+        if (isDark) {
+          grad.addColorStop(0, '#22332c'); grad.addColorStop(0.55, '#16211c'); grad.addColorStop(1, '#0e1512');
+        } else {
+          grad.addColorStop(0, '#f9f7f3'); grad.addColorStop(0.55, '#ece8e0'); grad.addColorStop(1, '#dcd6cb');
+        }
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 1080, 1920);
+        // Subtle snowflakes
+        ctx.fillStyle = isDark ? 'rgba(255,248,228,0.45)' : 'rgba(255,255,255,0.85)';
+        for (let i = 0; i < 65; i++) {
+          const sx = (i * 173 + 61) % 1080;
+          const sy = (i * 293 + 97) % 1750;
+          ctx.beginPath(); ctx.arc(sx, sy, 2 + (i % 4), 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.textAlign = 'center';
+        ctx.fillStyle = isDark ? '#e5be73' : '#274334';
+        ctx.font = '500 28px Jost, sans-serif';
+        ctx.fillText('LITTLE LIGHTS', 540, 210);
+        ctx.fillStyle = isDark ? '#f4eee4' : '#1d2822';
+        ctx.font = 'italic 500 84px "Cormorant Garamond", Georgia, serif';
+        ctx.fillText('Happy Christmas', 540, 325);
+        ctx.font = 'italic 500 68px "Cormorant Garamond", Georgia, serif';
+        ctx.fillText(`from ${ownerName}`, 540, 412);
+        ctx.fillStyle = isDark ? '#b8c0b9' : '#5d6760';
+        ctx.font = '300 36px Jost, sans-serif';
+        ctx.fillText('Leave a wish under my tree · Opens Dec 25', 540, 488);
+
+        drawStylizedTree(ctx, 540, 1270, 1.38, isDark);
+
+        // Dotted link-sticker guide box for Instagram Stories / WhatsApp Status
+        ctx.save();
+        ctx.strokeStyle = isDark ? 'rgba(229,190,115,0.55)' : 'rgba(39,67,52,0.38)';
+        ctx.lineWidth = 4;
+        ctx.setLineDash([14, 12]);
+        ctx.beginPath();
+        ctx.roundRect ? ctx.roundRect(150, 1430, 780, 160, 36) : ctx.rect(150, 1430, 780, 160);
+        ctx.stroke();
+        ctx.restore();
+        ctx.fillStyle = isDark ? '#e5be73' : '#274334';
+        ctx.font = '400 30px Jost, sans-serif';
+        ctx.fillText('Paste link sticker here (or open link below)', 540, 1520);
+        ctx.fillStyle = isDark ? '#f4eee4' : '#1d2822';
+        ctx.font = '400 28px Jost, sans-serif';
+        ctx.fillText(shareUrl.slice(0, 56), 540, 1685);
+        await downloadCanvasImage(c, 'little-lights-story.jpg', 'image/jpeg');
+      }
+
+      async function generateCodeCard(ownerName, slug, code) {
+        const c = document.createElement('canvas');
+        c.width = 960; c.height = 540;
+        const ctx = c.getContext('2d');
+        ctx.fillStyle = '#18241e';
+        ctx.fillRect(0, 0, 960, 540);
+        ctx.strokeStyle = '#e5be73';
+        ctx.lineWidth = 6;
+        ctx.strokeRect(28, 28, 904, 484);
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#e5be73';
+        ctx.font = '500 22px Jost, sans-serif';
+        ctx.fillText('PRIVATE · DO NOT SHARE WITH FRIENDS', 480, 110);
+        ctx.fillStyle = '#f4eee4';
+        ctx.font = 'italic 500 54px "Cormorant Garamond", Georgia, serif';
+        ctx.fillText(`${possessive(ownerName)} Access Code`, 480, 200);
+        ctx.fillStyle = '#24352d';
+        ctx.fillRect(210, 240, 540, 116);
+        ctx.strokeStyle = 'rgba(229,190,115,0.6)';
+        ctx.lineWidth = 3;
+        ctx.strokeRect(210, 240, 540, 116);
+        ctx.fillStyle = '#f0cb7a';
+        ctx.font = '700 62px monospace';
+        ctx.fillText(code.split('').join(' '), 480, 318);
+        ctx.fillStyle = '#b4bcb5';
+        ctx.font = '400 24px Jost, sans-serif';
+        ctx.fillText(`Tree ID: ${slug}  ·  Opens December 25 (IST)`, 480, 425);
+        await downloadCanvasImage(c, 'little-lights-private-code.png', 'image/png');
+      }
 
       // My Tree lookup modal
       let lastMyTreeTrigger = null;
@@ -2484,8 +2835,32 @@
         e.preventDefault();
         const notice = $('findTreeNotice');
         notice.classList.remove('ok');
-        const slug = extractTreeSlug($('findTreeInput').value);
-        const code = $('findTreeCodeInput').value.replace(/\s+/g, '').toUpperCase();
+        let rawId = $('findTreeInput').value.trim();
+        let rawCode = $('findTreeCodeInput').value.replace(/\s+/g, '').toUpperCase();
+
+        // Forgiving auto-swap if user accidentally pasted a 6-char access code into Tree ID
+        const looksLikeCode = s => /^[A-Z2-9]{6}$/.test(s.replace(/\s+/g, '').toUpperCase());
+        if (looksLikeCode(rawId) && rawCode && !looksLikeCode(rawCode)) {
+          [rawId, rawCode] = [rawCode, rawId.toUpperCase()];
+          $('findTreeInput').value = rawId;
+          $('findTreeCodeInput').value = rawCode;
+          notice.textContent = 'We swapped your tree ID and access code for you — checking now.';
+        } else if (looksLikeCode(rawId) && !rawCode) {
+          $('findTreeCodeInput').value = rawId.toUpperCase();
+          $('findTreeInput').value = '';
+          $('findTreeInput').focus();
+          notice.textContent = 'That looks like your 6-character access code — moved it below. Now paste your tree link or ID above.';
+          return;
+        }
+
+        if (rawCode && /[01OI]/.test(rawCode)) {
+          notice.textContent = 'Access codes never contain 0, 1, O, or I — check for look-alike letters.';
+          $('findTreeCodeInput').focus();
+          return;
+        }
+
+        const slug = extractTreeSlug(rawId);
+        const code = rawCode;
 
         if (!slug) {
           notice.textContent = 'Please paste a valid tree link or ID (e.g. name-ab12c).';
@@ -2748,9 +3123,11 @@
             saveOwnerCode(finalSlug, accessCode);
             $('createdAccessCode').textContent = accessCode;
             $('ownerCodeBox').hidden = false;
+            $('webviewWarn').hidden = !isInAppBrowser();
           } else {
             $('ownerCodeBox').hidden = true;
           }
+          createdSlugVal = finalSlug;
           saveOwnerTreeEntry(finalSlug, name);
           $('createSeal').textContent = (name[0] || 'L').toUpperCase();
           $('shareTitle').textContent = `${possessive(name)} tree is ready!`;
@@ -2770,11 +3147,28 @@
         }
       });
 
+      let createdSlugVal = '';
       $('copyCodeBtn').addEventListener('click', async () => {
         if (!createdAccessCodeVal) return;
         const ok = await copyTextSafe(createdAccessCodeVal);
         $('copyCodeBtn').textContent = ok ? 'Copied!' : 'Select code';
         setTimeout(() => { $('copyCodeBtn').textContent = 'Copy code'; }, 2200);
+      });
+
+      $('saveCodeCardBtn').addEventListener('click', async () => {
+        if (!createdAccessCodeVal || !createdSlugVal) return;
+        $('saveCodeCardBtn').textContent = 'Saving...';
+        await generateCodeCard(createdOwnerName, createdSlugVal, createdAccessCodeVal);
+        $('saveCodeCardBtn').textContent = 'Saved!';
+        setTimeout(() => { $('saveCodeCardBtn').textContent = 'Save card'; }, 2200);
+      });
+
+      $('storyCardBtn').addEventListener('click', async () => {
+        if (!createdShareUrl) return;
+        $('storyCardBtn').textContent = 'Making...';
+        await generateStoryCard(createdOwnerName, createdShareUrl);
+        $('storyCardBtn').textContent = 'Saved!';
+        setTimeout(() => { $('storyCardBtn').textContent = 'Story card'; }, 2200);
       });
 
       $('copyInviteBtn').addEventListener('click', async () => {
@@ -3926,6 +4320,7 @@
         const dayRimCol = new T.Color(0xdce7ff);
         const eveRimCol = new T.Color(0x4b6a8a);
 
+        let firstFrameDone = false;
         // Delta-time animation loop (pauses cleanly when tab is hidden)
         let lastTime = performance.now();
         let elapsed = 0;
@@ -4044,6 +4439,11 @@
           }
 
           gl.render(scene, cam);
+          if (!firstFrameDone) {
+            firstFrameDone = true;
+            const ld = $('stageLoader');
+            if (ld) { ld.classList.add('done'); setTimeout(() => ld.remove(), 500); }
+          }
 
           // Render preview gift (still by default; smoothly responds to manual drag)
           if (prevGL && prevBox) {
