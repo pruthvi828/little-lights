@@ -145,11 +145,23 @@
 
     .eyebrow {
       font-size: 11px;
-      letter-spacing: 0.2em;
+      letter-spacing: 0.18em;
       text-transform: uppercase;
       color: var(--dim);
       font-weight: 400;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    @media (max-width: 440px) {
+      .eyebrow {
+        font-size: 10px;
+        letter-spacing: 0.12em;
+      }
+      .icon-pill--create {
+        padding: 0 9px;
+      }
     }
 
     .utility-controls {
@@ -358,6 +370,37 @@
       justify-content: space-between;
       gap: 8px;
       margin-bottom: 8px;
+    }
+
+    .rail-head-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mini-link-btn {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 99px;
+      border: 1px solid var(--card-border);
+      background: var(--input-bg);
+      color: var(--fg-soft);
+      font: 400 11px/1.2 'Jost', sans-serif;
+      cursor: pointer;
+      transition: border-color 0.18s ease, color 0.18s ease;
+    }
+
+    .mini-link-btn:hover {
+      border-color: var(--gold);
+      color: var(--fg);
+    }
+
+    .mini-link-btn svg {
+      width: 11px;
+      height: 11px;
     }
 
     .rail-title {
@@ -812,6 +855,139 @@
       cursor: not-allowed;
     }
 
+    /* Post-submit "Make your own tree" prompt */
+    .make-own-banner {
+      margin-top: 14px;
+      padding: 14px 15px;
+      border-radius: 16px;
+      border: 1px solid rgba(184, 142, 66, 0.35);
+      background: linear-gradient(145deg, rgba(255, 250, 238, 0.85), rgba(246, 238, 224, 0.65));
+      text-align: center;
+      display: grid;
+      gap: 6px;
+    }
+
+    html[data-theme="eve"] .make-own-banner {
+      background: linear-gradient(145deg, rgba(46, 58, 49, 0.82), rgba(28, 39, 33, 0.78));
+      border-color: rgba(229, 190, 115, 0.32);
+    }
+
+    .make-own-title {
+      margin: 0;
+      font: italic 500 22px/1.15 'Cormorant Garamond', Georgia, serif;
+      color: var(--fg);
+    }
+
+    .make-own-sub {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--dim);
+    }
+
+    .make-own-cta {
+      appearance: none;
+      justify-self: center;
+      margin-top: 4px;
+      padding: 9px 18px;
+      border-radius: 99px;
+      border: 1px solid var(--accent);
+      background: transparent;
+      color: var(--accent);
+      font: 400 13px/1 'Jost', sans-serif;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease, transform 0.15s ease;
+    }
+
+    .make-own-cta:hover {
+      background: var(--accent);
+      color: var(--accent-fg);
+      transform: translateY(-1px);
+    }
+
+    /* Share Link UI inside Create Tree modal */
+    .create-form {
+      display: grid;
+      gap: 12px;
+      text-align: left;
+      margin-top: 6px;
+    }
+
+    .share-link-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px 8px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--input-border);
+      background: var(--input-bg);
+      margin: 6px 0 12px;
+    }
+
+    .share-link-input {
+      flex: 1;
+      min-width: 0;
+      border: 0;
+      background: transparent;
+      color: var(--fg);
+      font: 400 12.5px/1.3 'Jost', sans-serif;
+      outline: none;
+      text-overflow: ellipsis;
+    }
+
+    .share-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 4px;
+    }
+
+    .share-btn-primary {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 0;
+      border-radius: 99px;
+      padding: 10px 20px;
+      font: 400 13.5px/1 'Jost', sans-serif;
+      background: var(--accent);
+      color: var(--accent-fg);
+      box-shadow: 0 6px 18px var(--accent-glow);
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.18s ease;
+      text-decoration: none;
+    }
+
+    .share-btn-primary:hover {
+      background: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+
+    .share-btn-secondary {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid var(--input-border);
+      border-radius: 99px;
+      padding: 10px 16px;
+      font: 400 13.5px/1 'Jost', sans-serif;
+      background: var(--input-bg);
+      color: var(--fg);
+      cursor: pointer;
+      text-decoration: none;
+      transition: border-color 0.18s ease, transform 0.15s ease;
+    }
+
+    .share-btn-secondary:hover {
+      border-color: var(--gold);
+      transform: translateY(-1px);
+    }
+
     /* Keepsake Modal */
     .keepsake-backdrop {
       position: fixed;
@@ -1041,8 +1217,12 @@
   <div class="app">
     <header class="masthead">
       <div class="topbar">
-        <span class="eyebrow">Holiday Keepsake Tree</span>
+        <span class="eyebrow" id="treeEyebrow">Holiday Keepsake Tree</span>
         <div class="utility-controls">
+          <button type="button" class="icon-pill icon-pill--create" id="openCreateBtn" title="Make your own tree and share the link">
+            <span aria-hidden="true">+</span>
+            <span>Make yours</span>
+          </button>
           <button type="button" class="icon-pill icon-pill--square" id="soundToggle" aria-pressed="false" aria-label="Toggle music-box chime" title="Toggle music-box chime">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M9 18V6l11-2v12"/>
@@ -1064,7 +1244,7 @@
         </div>
       </div>
       <h1>Little Lights</h1>
-      <p class="subtitle">Wrap a small gift and tuck it beneath the tree. Every ribbon unties on December 25.</p>
+      <p class="subtitle" id="treeSubtitle">Wrap a small gift and tuck it beneath the tree. Every ribbon unties on December 25.</p>
       <div class="status-meta" role="status" aria-live="polite">
         <span class="status-dot" id="statusDot" aria-hidden="true"></span>
         <span id="when">Calculating countdown...</span>
@@ -1085,7 +1265,16 @@
         <div class="gift-rail-wrap" aria-label="Gifts placed under the tree">
           <div class="rail-head">
             <span class="rail-title">Under the tree</span>
-            <span class="storage-note" id="storageNote">Connecting...</span>
+            <div class="rail-head-right">
+              <span class="storage-note" id="storageNote">Connecting...</span>
+              <button type="button" class="mini-link-btn" id="shareCurrentBtn" title="Copy link to this tree">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                </svg>
+                <span id="shareCurrentLabel">Share</span>
+              </button>
+            </div>
           </div>
           <div class="gift-rail" id="giftRail">
             <p class="rail-empty">No gifts yet — be the first to place one below.</p>
@@ -1197,6 +1386,12 @@
             <span>Place gift under the tree</span>
           </button>
         </form>
+
+        <div class="make-own-banner" id="makeOwnBanner" hidden>
+          <p class="make-own-title">Want wishes on your own tree?</p>
+          <p class="make-own-sub" id="makeOwnSub">Just add your name and send the link to friends.</p>
+          <button type="button" class="make-own-cta" id="bannerCreateBtn">Make your own tree →</button>
+        </div>
       </aside>
     </main>
 
@@ -1222,6 +1417,42 @@
     </div>
   </div>
 
+  <!-- Make Your Own Tree Modal -->
+  <div class="keepsake-backdrop" id="createBackdrop" aria-hidden="true" inert>
+    <div class="keepsake-card" role="dialog" aria-modal="true" aria-labelledby="createTitle">
+      <div class="keepsake-ribbon" style="background:#3a6b4c;--modal-ribbon:#e5be68"></div>
+      <button type="button" class="modal-x" id="createX" aria-label="Close">&times;</button>
+      <div class="keepsake-body">
+        <div class="wax-seal" id="createSeal" style="--modal-ribbon:#b63a43" aria-hidden="true">✦</div>
+
+        <div id="createStepForm">
+          <p class="keepsake-kicker">Your personal link</p>
+          <h3 class="keepsake-title" id="createTitle">Make your own tree</h3>
+          <p class="keepsake-detail">Enter your name and we'll give you a personal link to send to your friends.</p>
+          <form class="create-form" id="createTreeForm" novalidate>
+            <input class="field" id="ownerNameInput" placeholder="Your name (e.g. Pruthvi)" aria-label="Your name" maxlength="30" autocomplete="name" required>
+            <p class="form-notice" id="createNotice" role="alert" aria-live="polite"></p>
+            <button type="submit" class="submit-btn" id="createSubmitBtn">Create my tree</button>
+          </form>
+        </div>
+
+        <div id="createStepShare" hidden>
+          <p class="keepsake-kicker">Ready to share</p>
+          <h3 class="keepsake-title" id="shareTitle">Your tree is ready!</h3>
+          <p class="keepsake-detail">Send this link to friends so they can tuck wishes under your tree until December&nbsp;25.</p>
+          <div class="share-link-box">
+            <input class="share-link-input" id="shareLinkInput" type="text" readonly aria-label="Your tree share link">
+          </div>
+          <div class="share-actions">
+            <button type="button" class="share-btn-primary" id="copyShareBtn">Copy link</button>
+            <button type="button" class="share-btn-secondary" id="nativeShareBtn">Share</button>
+            <a class="share-btn-secondary" id="openTreeLink" href="?tree=main">Open my tree</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.1/dist/umd/supabase.min.js"></script>
   <script>
@@ -1233,10 +1464,80 @@
       const SUPABASE_URL = 'https://rpehuzpvzukznktxymva.supabase.co';
       const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_ScJVbRrslYo2Rge96YIAAw_mXhzWlnT';
       const STORAGE_KEY = 'little-lights-gifts-v1';
+      const LOCAL_TREES_KEY = 'little-lights-trees-v1';
       const THEME_KEY = 'little-lights-theme-v1';
       const VALID_SHAPES = new Set(['cube', 'tall', 'round']);
       const VALID_PATTERNS = new Set(['plain', 'dots', 'stripes', 'plaid', 'stars', 'chevron']);
       const MAX_TREE_GIFTS = 39;
+
+      // Active tree slug read from ?tree=<slug>
+      const urlParams = new URLSearchParams(window.location.search);
+      const rawTreeParam = (urlParams.get('tree') || '').trim().toLowerCase();
+      let activeTreeSlug = /^[a-z0-9][a-z0-9-]{0,47}$/.test(rawTreeParam) ? rawTreeParam : 'main';
+      let activeTreeOwner = '';
+
+      function possessive(name) {
+        const t = String(name || '').trim();
+        if (!t) return 'Your';
+        return /s$/i.test(t) ? `${t}’` : `${t}’s`;
+      }
+
+      function buildTreeUrl(slug) {
+        const u = new URL(window.location.href);
+        u.hash = '';
+        if (!slug || slug === 'main') u.searchParams.delete('tree');
+        else u.searchParams.set('tree', slug);
+        return u.toString();
+      }
+
+      function applyTreeHeader(slug, ownerName) {
+        activeTreeSlug = slug || 'main';
+        activeTreeOwner = ownerName || '';
+        const isPersonal = activeTreeSlug !== 'main' && activeTreeOwner;
+        if (isPersonal) {
+          document.title = `${possessive(activeTreeOwner)} Little Lights`;
+          $('treeEyebrow').textContent = `${possessive(activeTreeOwner)} Keepsake Tree`;
+          $('treeSubtitle').textContent = `Wrap a small gift and tuck it beneath ${possessive(activeTreeOwner)} tree. Every ribbon unties on December 25.`;
+          $('makeOwnSub').textContent = `Your wish is under ${possessive(activeTreeOwner)} tree. Add your name to start your own & send the link to friends.`;
+        } else {
+          document.title = 'Little Lights';
+          $('treeEyebrow').textContent = 'Holiday Keepsake Tree';
+          $('treeSubtitle').textContent = 'Wrap a small gift and tuck it beneath the tree. Every ribbon unties on December 25.';
+          $('makeOwnSub').textContent = 'Just add your name and send the link to friends.';
+        }
+      }
+
+      function makeSlugFromName(name) {
+        const base = String(name || '')
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '')
+          .slice(0, 22) || 'tree';
+        const chars = 'abcdefghijklmnopqrstuvwxyz0123456789';
+        let rand = '';
+        if (window.crypto && window.crypto.getRandomValues) {
+          const buf = new Uint8Array(5);
+          window.crypto.getRandomValues(buf);
+          for (let i = 0; i < buf.length; i++) rand += chars[buf[i] % chars.length];
+        } else {
+          rand = Math.random().toString(36).slice(2, 7).padEnd(5, 'x');
+        }
+        return `${base}-${rand}`;
+      }
+
+      function storageKeyForTree(slug) {
+        return !slug || slug === 'main' ? STORAGE_KEY : `${STORAGE_KEY}:${slug}`;
+      }
+
+      function loadLocalTrees() {
+        try { return JSON.parse(safeReadLS(LOCAL_TREES_KEY) || '{}') || {}; } catch { return {}; }
+      }
+
+      function saveLocalTree(slug, ownerName) {
+        const all = loadLocalTrees();
+        all[slug] = { slug, owner_name: ownerName, created_at: new Date().toISOString() };
+        safeWriteLS(LOCAL_TREES_KEY, JSON.stringify(all));
+      }
 
       const BOX_SWATCHES = [
         { name: 'Red', hex: '#c84b52' },
@@ -1316,8 +1617,8 @@
         };
       }
 
-      function loadLocalGifts() {
-        const raw = safeReadLS(STORAGE_KEY);
+      function loadLocalGifts(slug = activeTreeSlug) {
+        const raw = safeReadLS(storageKeyForTree(slug));
         if (!raw) return [];
         try {
           const parsed = JSON.parse(raw);
@@ -1328,8 +1629,8 @@
         }
       }
 
-      function saveLocalGifts(list) {
-        safeWriteLS(STORAGE_KEY, JSON.stringify(list));
+      function saveLocalGifts(list, slug = activeTreeSlug) {
+        safeWriteLS(storageKeyForTree(slug), JSON.stringify(list));
       }
 
       function formatCountdown(msRemaining) {
@@ -1659,10 +1960,175 @@
       });
 
       document.addEventListener('keydown', e => {
-        if (e.key === 'Escape' && $('keepsakeBackdrop').classList.contains('open')) {
-          closeKeepsake();
+        if (e.key === 'Escape') {
+          if ($('keepsakeBackdrop').classList.contains('open')) closeKeepsake();
+          if ($('createBackdrop').classList.contains('open')) closeCreateModal();
         }
       });
+
+      // Share & Create Personal Tree modal helpers
+      let lastCreateTrigger = null;
+      let createdShareUrl = '';
+      let createdOwnerName = '';
+
+      async function copyTextSafe(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          try {
+            await navigator.clipboard.writeText(text);
+            return true;
+          } catch { /* fallback below */ }
+        }
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch { ok = false; }
+        document.body.removeChild(ta);
+        return ok;
+      }
+
+      function openCreateModal(triggerEl) {
+        lastCreateTrigger = triggerEl || document.activeElement;
+        $('createNotice').textContent = '';
+        $('createSeal').textContent = '✦';
+        $('createStepForm').hidden = false;
+        $('createStepShare').hidden = true;
+        $('copyShareBtn').textContent = 'Copy link';
+        const modal = $('createBackdrop');
+        modal.removeAttribute('inert');
+        modal.classList.add('open');
+        modal.setAttribute('aria-hidden', 'false');
+        setTimeout(() => $('ownerNameInput').focus({ preventScroll: true }), 40);
+      }
+
+      function closeCreateModal() {
+        const modal = $('createBackdrop');
+        if (lastCreateTrigger && typeof lastCreateTrigger.focus === 'function' && !modal.contains(lastCreateTrigger)) {
+          lastCreateTrigger.focus({ preventScroll: true });
+        } else if (document.activeElement && modal.contains(document.activeElement)) {
+          document.activeElement.blur();
+        }
+        modal.classList.remove('open');
+        modal.setAttribute('aria-hidden', 'true');
+        modal.setAttribute('inert', '');
+      }
+
+      $('openCreateBtn').addEventListener('click', e => openCreateModal(e.currentTarget));
+      $('bannerCreateBtn').addEventListener('click', e => openCreateModal(e.currentTarget));
+      $('createX').addEventListener('click', closeCreateModal);
+      $('createBackdrop').addEventListener('click', e => {
+        if (e.target === $('createBackdrop')) closeCreateModal();
+      });
+
+      $('shareCurrentBtn').addEventListener('click', async () => {
+        const url = buildTreeUrl(activeTreeSlug);
+        const title = activeTreeSlug !== 'main' && activeTreeOwner
+          ? `${possessive(activeTreeOwner)} Little Lights`
+          : 'Little Lights';
+        const ok = await copyTextSafe(url);
+        $('shareCurrentLabel').textContent = ok ? 'Copied!' : 'Copy failed';
+        setCaption(ok ? `Link copied for ${title} — send it to friends!` : url, false);
+        setTimeout(() => { $('shareCurrentLabel').textContent = 'Share'; }, 2200);
+      });
+
+      $('createTreeForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const notice = $('createNotice');
+        const name = $('ownerNameInput').value.trim().slice(0, 30);
+        if (!name) {
+          notice.textContent = 'Please enter your name.';
+          $('ownerNameInput').focus();
+          return;
+        }
+        const btn = $('createSubmitBtn');
+        btn.disabled = true;
+        notice.textContent = '';
+
+        let finalSlug = '';
+        try {
+          if (sb && !isLocalMode) {
+            for (let attempt = 0; attempt < 5; attempt++) {
+              const candidate = makeSlugFromName(name);
+              const { data, error } = await sb
+                .from('trees')
+                .insert({
+                  slug: candidate,
+                  owner_name: name,
+                  subtitle: `Wrap a small gift and tuck it beneath ${possessive(name)} tree. Every ribbon unties on December 25.`
+                })
+                .select('slug, owner_name')
+                .single();
+              if (!error && data && data.slug) {
+                finalSlug = data.slug;
+                break;
+              }
+              if (error && error.code === '23505') continue; // retry slug collision
+              throw error || new Error('Could not create tree');
+            }
+          } else {
+            finalSlug = makeSlugFromName(name);
+            saveLocalTree(finalSlug, name);
+          }
+          if (!finalSlug) throw new Error('Could not generate link');
+
+          createdOwnerName = name;
+          createdShareUrl = buildTreeUrl(finalSlug);
+          $('createSeal').textContent = (name[0] || 'L').toUpperCase();
+          $('shareTitle').textContent = `${possessive(name)} tree is ready!`;
+          $('shareLinkInput').value = createdShareUrl;
+          $('openTreeLink').setAttribute('href', `?tree=${encodeURIComponent(finalSlug)}`);
+          $('createStepForm').hidden = true;
+          $('createStepShare').hidden = false;
+          $('ownerNameInput').value = '';
+          $('copyShareBtn').focus({ preventScroll: true });
+          playPlaceChime();
+        } catch (err) {
+          console.error('Create tree failed:', err);
+          notice.textContent = 'Could not create your tree right now. Please try again.';
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      $('copyShareBtn').addEventListener('click', async () => {
+        if (!createdShareUrl) return;
+        const ok = await copyTextSafe(createdShareUrl);
+        $('copyShareBtn').textContent = ok ? 'Copied!' : 'Select & copy';
+        if (!ok) $('shareLinkInput').select();
+        setTimeout(() => { $('copyShareBtn').textContent = 'Copy link'; }, 2200);
+      });
+
+      $('nativeShareBtn').addEventListener('click', async () => {
+        if (!createdShareUrl) return;
+        const text = `Leave a Christmas wish under ${possessive(createdOwnerName)} Little Lights tree — it opens on December 25!`;
+        if (navigator.share) {
+          try {
+            await navigator.share({
+              title: `${possessive(createdOwnerName)} Little Lights`,
+              text,
+              url: createdShareUrl
+            });
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+        }
+        window.open(`https://wa.me/?text=${encodeURIComponent(`${text}\n${createdShareUrl}`)}`, '_blank', 'noopener,noreferrer');
+      });
+
+      if (!navigator.share) {
+        $('nativeShareBtn').textContent = 'WhatsApp';
+      }
+
+      $('ownerNameInput').addEventListener('input', () => {
+        if ($('createNotice').textContent) $('createNotice').textContent = '';
+      });
+
+      $('shareLinkInput').addEventListener('focus', e => e.target.select());
 
       function setCaption(text, subtle = false) {
         const read = $('read');
@@ -2963,48 +3429,86 @@
         return true;
       }
 
-      // Connect Supabase backend (with Realtime live updates + local fallback if offline)
+      // Connect Supabase backend (per-tree query + Realtime + local fallback if offline)
       (async () => {
         try {
           if (!window.supabase || typeof window.supabase.createClient !== 'function') {
             throw new Error('Supabase SDK unavailable');
           }
           sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+
+          // Load personal tree metadata if ?tree=<slug> was provided
+          let notFoundSlug = '';
+          if (activeTreeSlug !== 'main') {
+            const { data: treeRow, error: treeErr } = await sb
+              .from('trees')
+              .select('slug, owner_name, subtitle')
+              .eq('slug', activeTreeSlug)
+              .maybeSingle();
+            if (treeErr) throw treeErr;
+            if (treeRow && treeRow.slug) {
+              applyTreeHeader(treeRow.slug, treeRow.owner_name);
+            } else {
+              notFoundSlug = activeTreeSlug;
+              applyTreeHeader('main', '');
+            }
+          } else {
+            applyTreeHeader('main', '');
+          }
+
           const { data, error } = await sb
             .from('gifts')
-            .select('id, sender_name, box_color, ribbon_color, shape, pattern, created_at')
+            .select('id, tree_slug, sender_name, box_color, ribbon_color, shape, pattern, created_at')
+            .eq('tree_slug', activeTreeSlug)
             .order('created_at', { ascending: true });
 
           if (error) throw error;
 
           isLocalMode = false;
           gifts = (data || []).map(row => sanitizeGift(row, row.id)).filter(Boolean);
-          $('storageNote').textContent = 'Shared tree';
+          $('storageNote').textContent = activeTreeSlug === 'main' ? 'Shared tree' : 'Personal tree';
           onGiftsUpdated();
 
-          if (gifts.length === 0) {
-            setCaption('Drag to turn the tree · Wrap the first gift below.', true);
+          if (notFoundSlug) {
+            setCaption(`Tree "${notFoundSlug}" was not found — showing the main tree. Click "Make yours" to start one.`, false);
+          } else if (gifts.length === 0) {
+            setCaption(
+              activeTreeOwner
+                ? `Be the first to place a gift under ${possessive(activeTreeOwner)} tree.`
+                : 'Drag to turn the tree · Wrap the first gift below.',
+              true
+            );
           }
 
-          sb.channel('little-lights-gifts')
-            .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'gifts' }, payload => {
-              const incoming = sanitizeGift(payload.new, payload.new?.id);
-              if (incoming && mergeGiftSorted(incoming)) {
-                onGiftsUpdated(incoming.id);
-                setCaption(`New gift placed by ${incoming.n}.`);
-                if (soundEnabled) playPlaceChime();
+          sb.channel(`little-lights-gifts-${activeTreeSlug}`)
+            .on(
+              'postgres_changes',
+              { event: 'INSERT', schema: 'public', table: 'gifts', filter: `tree_slug=eq.${activeTreeSlug}` },
+              payload => {
+                const incoming = sanitizeGift(payload.new, payload.new?.id);
+                if (incoming && mergeGiftSorted(incoming)) {
+                  onGiftsUpdated(incoming.id);
+                  setCaption(`New gift placed by ${incoming.n}.`);
+                  if (soundEnabled) playPlaceChime();
+                }
               }
-            })
+            )
             .subscribe(status => {
               if (status === 'SUBSCRIBED') {
-                $('storageNote').textContent = 'Live shared tree';
+                $('storageNote').textContent = activeTreeSlug === 'main' ? 'Live shared tree' : 'Live personal tree';
               }
             });
         } catch (err) {
           console.warn('Supabase fallback to local storage:', err);
           sb = null;
           isLocalMode = true;
-          gifts = loadLocalGifts();
+          const localTrees = loadLocalTrees();
+          if (activeTreeSlug !== 'main' && localTrees[activeTreeSlug]) {
+            applyTreeHeader(activeTreeSlug, localTrees[activeTreeSlug].owner_name);
+          } else {
+            applyTreeHeader(activeTreeSlug, '');
+          }
+          gifts = loadLocalGifts(activeTreeSlug);
           $('storageNote').textContent = 'Offline · saved on device';
           onGiftsUpdated();
           if (gifts.length === 0) {
@@ -3044,7 +3548,8 @@
               p_box_color: safeHex(state.c),
               p_ribbon_color: safeHex(state.r),
               p_shape: state.s,
-              p_pattern: state.p
+              p_pattern: state.p,
+              p_tree_slug: activeTreeSlug
             });
             if (error) throw error;
             const row = Array.isArray(data) ? data[0] : data;
@@ -3054,7 +3559,9 @@
               selectedGiftId = g.id;
               onGiftsUpdated(g.id);
             }
-            notice.textContent = 'Wrapped & placed on the shared tree!';
+            notice.textContent = activeTreeOwner
+              ? `Wrapped & placed under ${possessive(activeTreeOwner)} tree!`
+              : 'Wrapped & placed on the shared tree!';
             setCaption(isOpenYet()
               ? `Placed under the tree — tap ${name}’s gift to untie it.`
               : `Wrapped by ${name} — sealed until December 25.`);
@@ -3071,7 +3578,7 @@
               t
             };
             gifts.push(g);
-            saveLocalGifts(gifts);
+            saveLocalGifts(gifts, activeTreeSlug);
             selectedGiftId = g.id;
             onGiftsUpdated(g.id);
             notice.textContent = 'Wrapped & saved on this device.';
@@ -3080,6 +3587,7 @@
               : `Placed under the tree — sealed until December 25.`);
           }
           notice.classList.add('ok');
+          $('makeOwnBanner').hidden = false;
           playPlaceChime();
 
           nameInput.value = '';
