@@ -4,10 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <title>Little Lights</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23274334'/%3E%3Cpolygon points='32,12 37,25 51,26 40,35 43,49 32,41 21,49 24,35 13,26 27,25' fill='%23e5be68'/%3E%3C/svg%3E">
   <meta name="description" content="A 3D Christmas tree where people wrap a custom gift with their own colour, ribbon, shape, pattern, and message. Gifts open on December 25.">
+  <meta property="og:site_name" content="Little Lights">
   <meta property="og:title" content="Little Lights">
   <meta property="og:description" content="Wrap a custom gift under the 3D Christmas tree. Every ribbon unties on December 25.">
   <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Little Lights">
+  <meta name="twitter:description" content="Wrap a custom gift under the 3D Christmas tree. Every ribbon unties on December 25.">
   <meta name="theme-color" content="#274334">
   <meta name="claude:search" content="A 3D Christmas tree where people wrap a custom gift with their own colour, ribbon, shape and message. Gifts open on December 25.">
   <meta name="claude:viewport-fit-sides" content="cover">
@@ -71,6 +76,10 @@
 
     *, *::before, *::after {
       box-sizing: border-box;
+    }
+
+    button, a, label, input, select, textarea {
+      -webkit-tap-highlight-color: transparent;
     }
 
     html {
@@ -152,22 +161,36 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-    }
-
-    @media (max-width: 440px) {
-      .eyebrow {
-        font-size: 10px;
-        letter-spacing: 0.12em;
-      }
-      .icon-pill--create {
-        padding: 0 9px;
-      }
+      min-width: 0;
     }
 
     .utility-controls {
       display: flex;
       align-items: center;
       gap: 6px;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 440px) {
+      .eyebrow {
+        font-size: 10px;
+        letter-spacing: 0.1em;
+      }
+      .icon-pill--create {
+        padding: 0 10px;
+        font-size: 11.5px;
+      }
+    }
+
+    @media (max-width: 365px) {
+      .topbar {
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      .eyebrow {
+        width: 100%;
+        text-align: center;
+      }
     }
 
     .icon-pill {
@@ -366,9 +389,10 @@
 
     .rail-head {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px 10px;
       margin-bottom: 8px;
     }
 
@@ -376,6 +400,7 @@
       display: inline-flex;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
     }
 
     .mini-link-btn {
@@ -424,7 +449,6 @@
     }
 
     .rail-empty {
-      font-size: 13px;
       color: var(--dim);
       font-style: italic;
       font-family: 'Cormorant Garamond', Georgia, serif;
@@ -914,25 +938,34 @@
     }
 
     .share-link-box {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 10px 8px 12px;
-      border-radius: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
       border: 1px solid var(--input-border);
       background: var(--input-bg);
-      margin: 6px 0 12px;
+      margin: 6px 0 14px;
+      text-align: left;
     }
 
-    .share-link-input {
-      flex: 1;
-      min-width: 0;
-      border: 0;
-      background: transparent;
-      color: var(--fg);
-      font: 400 12.5px/1.3 'Jost', sans-serif;
-      outline: none;
-      text-overflow: ellipsis;
+    .share-invite-preview {
+      margin: 0;
+      font: 400 13px/1.5 'Jost', sans-serif;
+      color: var(--fg-soft);
+      white-space: pre-wrap;
+      word-break: break-word;
+      user-select: all;
+      -webkit-user-select: all;
+    }
+
+    .share-link-text {
+      display: block;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--card-border);
+      font: 400 12.5px/1.4 'Jost', sans-serif;
+      color: var(--accent);
+      word-break: break-all;
+      user-select: all;
+      -webkit-user-select: all;
     }
 
     .share-actions {
@@ -941,6 +974,24 @@
       gap: 8px;
       justify-content: center;
       margin-top: 4px;
+    }
+
+    .share-btn-link {
+      appearance: none;
+      width: 100%;
+      margin-top: 2px;
+      border: 0;
+      background: transparent;
+      color: var(--dim);
+      font: 400 12.5px/1.2 'Jost', sans-serif;
+      cursor: pointer;
+      padding: 6px 10px;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+
+    .share-btn-link:hover {
+      color: var(--fg);
     }
 
     .share-btn-primary {
@@ -999,7 +1050,12 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding:
+        max(16px, env(safe-area-inset-top, 0px))
+        max(16px, env(safe-area-inset-right, 0px))
+        max(16px, env(safe-area-inset-bottom, 0px))
+        max(16px, env(safe-area-inset-left, 0px));
+      overscroll-behavior: contain;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.28s ease;
@@ -1012,12 +1068,14 @@
 
     .keepsake-card {
       position: relative;
-      width: min(100%, 390px);
+      width: min(100%, 440px);
+      max-height: calc(100dvh - 32px);
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       border-radius: 24px;
       background: var(--card-solid);
       border: 1px solid var(--card-border);
       box-shadow: 0 30px 70px rgba(0, 0, 0, 0.28);
-      overflow: hidden;
       text-align: center;
       transform: translateY(16px) scale(0.97);
       transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
@@ -1172,6 +1230,94 @@
     :focus-visible {
       outline: 2px solid var(--accent);
       outline-offset: 2px;
+    }
+
+    /* Mobile & Touch Ergonomics */
+    @media (pointer: coarse), (max-width: 640px) {
+      .field {
+        font-size: 16px; /* prevents iOS Safari auto-zoom on focus */
+        padding: 11px 13px;
+      }
+
+      .icon-pill {
+        height: 36px;
+      }
+
+      .icon-pill--square {
+        width: 36px;
+      }
+
+      .surprise-btn {
+        height: 34px;
+        padding: 0 13px;
+      }
+
+      .mini-link-btn {
+        min-height: 32px;
+        padding: 0 12px;
+      }
+
+      .gift-chip {
+        min-height: 36px;
+        padding: 6px 13px 6px 9px;
+      }
+
+      .seg-btn {
+        height: 42px;
+      }
+
+      .pat-btn {
+        height: 38px;
+      }
+
+      .modal-x {
+        width: 40px;
+        height: 40px;
+        top: 12px;
+        right: 8px;
+      }
+
+      .swatch-row {
+        display: grid;
+        grid-template-columns: repeat(4, auto);
+        justify-content: space-between;
+        gap: 10px 8px;
+      }
+
+      .swatch {
+        width: 34px;
+        height: 34px;
+      }
+
+      .color-custom {
+        grid-column: 1 / -1;
+        justify-content: center;
+        height: 34px;
+      }
+
+      #stage {
+        height: clamp(300px, 50svh, 460px);
+      }
+    }
+
+    @media (max-width: 420px) {
+      .share-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+      .share-actions .share-btn-primary,
+      .share-actions .share-btn-link {
+        grid-column: 1 / -1;
+      }
+      .share-actions .share-btn-secondary {
+        width: 100%;
+      }
+    }
+
+    @media (max-height: 520px) and (orientation: landscape) {
+      #stage {
+        height: 260px;
+      }
     }
 
     /* Desktop Editorial Two-Column Layout */
@@ -1430,7 +1576,7 @@
           <h3 class="keepsake-title" id="createTitle">Make your own tree</h3>
           <p class="keepsake-detail">Enter your name and we'll give you a personal link to send to your friends.</p>
           <form class="create-form" id="createTreeForm" novalidate>
-            <input class="field" id="ownerNameInput" placeholder="Your name (e.g. Pruthvi)" aria-label="Your name" maxlength="30" autocomplete="name" required>
+            <input class="field" id="ownerNameInput" placeholder="Your name" aria-label="Your name" maxlength="30" autocomplete="name" required>
             <p class="form-notice" id="createNotice" role="alert" aria-live="polite"></p>
             <button type="submit" class="submit-btn" id="createSubmitBtn">Create my tree</button>
           </form>
@@ -1441,12 +1587,14 @@
           <h3 class="keepsake-title" id="shareTitle">Your tree is ready!</h3>
           <p class="keepsake-detail">Send this link to friends so they can tuck wishes under your tree until December&nbsp;25.</p>
           <div class="share-link-box">
-            <input class="share-link-input" id="shareLinkInput" type="text" readonly aria-label="Your tree share link">
+            <p class="share-invite-preview" id="shareInvitePreview"></p>
+            <span class="share-link-text" id="shareLinkText"></span>
           </div>
           <div class="share-actions">
-            <button type="button" class="share-btn-primary" id="copyShareBtn">Copy link</button>
+            <button type="button" class="share-btn-primary" id="copyInviteBtn">Copy invite message</button>
             <button type="button" class="share-btn-secondary" id="nativeShareBtn">Share</button>
             <a class="share-btn-secondary" id="openTreeLink" href="?tree=main">Open my tree</a>
+            <button type="button" class="share-btn-link" id="copyShareBtn">Copy link only</button>
           </div>
         </div>
       </div>
@@ -1997,7 +2145,8 @@
         $('createSeal').textContent = '✦';
         $('createStepForm').hidden = false;
         $('createStepShare').hidden = true;
-        $('copyShareBtn').textContent = 'Copy link';
+        $('copyInviteBtn').textContent = 'Copy invite message';
+        $('copyShareBtn').textContent = 'Copy link only';
         const modal = $('createBackdrop');
         modal.removeAttribute('inert');
         modal.classList.add('open');
@@ -2024,14 +2173,29 @@
         if (e.target === $('createBackdrop')) closeCreateModal();
       });
 
+      function formatShareInvite(ownerName, url) {
+        const header = ownerName
+          ? `🎄 Leave a wish under ${possessive(ownerName)} Little Lights tree!`
+          : '🎄 Leave a wish under our Little Lights tree!';
+        return `${header}\nWrap a little gift — every ribbon unties on December 25.\n\n${url}`;
+      }
+
       $('shareCurrentBtn').addEventListener('click', async () => {
         const url = buildTreeUrl(activeTreeSlug);
-        const title = activeTreeSlug !== 'main' && activeTreeOwner
-          ? `${possessive(activeTreeOwner)} Little Lights`
-          : 'Little Lights';
-        const ok = await copyTextSafe(url);
+        const owner = activeTreeSlug !== 'main' ? activeTreeOwner : '';
+        const title = owner ? `${possessive(owner)} Little Lights` : 'Little Lights';
+        const invite = formatShareInvite(owner, url);
+        if (navigator.share) {
+          try {
+            await navigator.share({ title, text: invite.replace(`\n\n${url}`, ''), url });
+            return;
+          } catch (err) {
+            if (err && err.name === 'AbortError') return;
+          }
+        }
+        const ok = await copyTextSafe(invite);
         $('shareCurrentLabel').textContent = ok ? 'Copied!' : 'Copy failed';
-        setCaption(ok ? `Link copied for ${title} — send it to friends!` : url, false);
+        setCaption(ok ? `Invite copied for ${title} — paste it to friends!` : url, false);
         setTimeout(() => { $('shareCurrentLabel').textContent = 'Share'; }, 2200);
       });
 
@@ -2079,12 +2243,13 @@
           createdShareUrl = buildTreeUrl(finalSlug);
           $('createSeal').textContent = (name[0] || 'L').toUpperCase();
           $('shareTitle').textContent = `${possessive(name)} tree is ready!`;
-          $('shareLinkInput').value = createdShareUrl;
+          $('shareInvitePreview').textContent = `🎄 Leave a wish under ${possessive(name)} Little Lights tree!\nWrap a little gift — every ribbon unties on December 25.`;
+          $('shareLinkText').textContent = createdShareUrl;
           $('openTreeLink').setAttribute('href', `?tree=${encodeURIComponent(finalSlug)}`);
           $('createStepForm').hidden = true;
           $('createStepShare').hidden = false;
           $('ownerNameInput').value = '';
-          $('copyShareBtn').focus({ preventScroll: true });
+          $('copyInviteBtn').focus({ preventScroll: true });
           playPlaceChime();
         } catch (err) {
           console.error('Create tree failed:', err);
@@ -2094,17 +2259,23 @@
         }
       });
 
+      $('copyInviteBtn').addEventListener('click', async () => {
+        if (!createdShareUrl) return;
+        const ok = await copyTextSafe(formatShareInvite(createdOwnerName, createdShareUrl));
+        $('copyInviteBtn').textContent = ok ? 'Invite copied!' : 'Tap link to copy';
+        setTimeout(() => { $('copyInviteBtn').textContent = 'Copy invite message'; }, 2200);
+      });
+
       $('copyShareBtn').addEventListener('click', async () => {
         if (!createdShareUrl) return;
         const ok = await copyTextSafe(createdShareUrl);
-        $('copyShareBtn').textContent = ok ? 'Copied!' : 'Select & copy';
-        if (!ok) $('shareLinkInput').select();
-        setTimeout(() => { $('copyShareBtn').textContent = 'Copy link'; }, 2200);
+        $('copyShareBtn').textContent = ok ? 'Link copied!' : 'Tap link above';
+        setTimeout(() => { $('copyShareBtn').textContent = 'Copy link only'; }, 2200);
       });
 
       $('nativeShareBtn').addEventListener('click', async () => {
         if (!createdShareUrl) return;
-        const text = `Leave a Christmas wish under ${possessive(createdOwnerName)} Little Lights tree — it opens on December 25!`;
+        const text = `🎄 Leave a wish under ${possessive(createdOwnerName)} Little Lights tree!\nWrap a little gift — every ribbon unties on December 25.`;
         if (navigator.share) {
           try {
             await navigator.share({
@@ -2117,7 +2288,7 @@
             if (err && err.name === 'AbortError') return;
           }
         }
-        window.open(`https://wa.me/?text=${encodeURIComponent(`${text}\n${createdShareUrl}`)}`, '_blank', 'noopener,noreferrer');
+        window.open(`https://wa.me/?text=${encodeURIComponent(`${text}\n\n${createdShareUrl}`)}`, '_blank', 'noopener,noreferrer');
       });
 
       if (!navigator.share) {
@@ -2127,8 +2298,6 @@
       $('ownerNameInput').addEventListener('input', () => {
         if ($('createNotice').textContent) $('createNotice').textContent = '';
       });
-
-      $('shareLinkInput').addEventListener('focus', e => e.target.select());
 
       function setCaption(text, subtle = false) {
         const read = $('read');
@@ -3112,15 +3281,27 @@
           if (window.ResizeObserver) new ResizeObserver(resizePreview).observe(prevWrap);
 
           const prevEl = prevGL.domElement;
-          prevEl.addEventListener('pointerdown', e => { prevDragX = e.clientX; });
-          window.addEventListener('pointermove', e => {
-            if (prevDragX == null || !prevBox) return;
+          let prevPtr = null;
+          prevEl.addEventListener('pointerdown', e => {
+            prevPtr = e.pointerId;
+            prevDragX = e.clientX;
+            if (prevEl.setPointerCapture) {
+              try { prevEl.setPointerCapture(e.pointerId); } catch {}
+            }
+          });
+          prevEl.addEventListener('pointermove', e => {
+            if (prevPtr !== e.pointerId || prevDragX == null || !prevBox) return;
             prevVel = (e.clientX - prevDragX) * 0.012;
             prevBox.rotation.y += prevVel;
             prevDragX = e.clientX;
           });
-          window.addEventListener('pointerup', () => { prevDragX = null; });
-          window.addEventListener('pointercancel', () => { prevDragX = null; });
+          const endPrevPtr = e => {
+            if (prevPtr !== e.pointerId) return;
+            prevPtr = null;
+            prevDragX = null;
+          };
+          prevEl.addEventListener('pointerup', endPrevPtr);
+          prevEl.addEventListener('pointercancel', endPrevPtr);
         } catch {
           prevGL = null;
           renderPreviewSVG();
