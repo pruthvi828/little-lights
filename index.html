@@ -7,12 +7,12 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23274334'/%3E%3Cpolygon points='32,12 37,25 51,26 40,35 43,49 32,41 21,49 24,35 13,26 27,25' fill='%23e5be68'/%3E%3C/svg%3E">
   <meta name="description" content="A 3D Christmas tree where people wrap a custom gift with their own colour, ribbon, shape, pattern, and message. Gifts open on December 25.">
   <meta property="og:site_name" content="Little Lights">
-  <meta property="og:title" content="Little Lights">
-  <meta property="og:description" content="Wrap a custom gift under the 3D Christmas tree. Every ribbon unties on December 25.">
+  <meta property="og:title" content="Happy Christmas — Little Lights">
+  <meta property="og:description" content="Leave a little wish under the Christmas tree — it opens on December 25.">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Little Lights">
-  <meta name="twitter:description" content="Wrap a custom gift under the 3D Christmas tree. Every ribbon unties on December 25.">
+  <meta name="twitter:title" content="Happy Christmas — Little Lights">
+  <meta name="twitter:description" content="Leave a little wish under the Christmas tree — it opens on December 25.">
   <meta name="theme-color" content="#274334">
   <meta name="claude:search" content="A 3D Christmas tree where people wrap a custom gift with their own colour, ribbon, shape and message. Gifts open on December 25.">
   <meta name="claude:viewport-fit-sides" content="cover">
@@ -1405,26 +1405,16 @@
           <div id="stage" tabindex="0" role="application" aria-label="3D Christmas tree. Drag or use arrow keys to turn, tap a gift to inspect."></div>
         </div>
         <p class="stage-caption" id="read" aria-live="polite">
-          <span class="hint-note">Drag to turn the tree · Tap any gift under the skirt</span>
+          <span class="hint-note">Tap a gift to open on December 25</span>
         </p>
-
-        <div class="gift-rail-wrap" aria-label="Gifts placed under the tree">
-          <div class="rail-head">
-            <span class="rail-title">Under the tree</span>
-            <div class="rail-head-right">
-              <span class="storage-note" id="storageNote">Connecting...</span>
-              <button type="button" class="mini-link-btn" id="shareCurrentBtn" title="Copy link to this tree">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
-                  <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
-                </svg>
-                <span id="shareCurrentLabel">Share</span>
-              </button>
-            </div>
-          </div>
-          <div class="gift-rail" id="giftRail">
-            <p class="rail-empty">No gifts yet — be the first to place one below.</p>
-          </div>
+        <div style="margin-top:8px;display:flex;justify-content:center">
+          <button type="button" class="mini-link-btn" id="shareCurrentBtn" title="Share this tree link">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+              <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+            </svg>
+            <span id="shareCurrentLabel">Share tree</span>
+          </button>
         </div>
       </section>
 
@@ -1439,7 +1429,7 @@
         <div class="preview-box" id="previewBox" aria-label="Live 3D gift preview. Drag to rotate.">
           <div id="previewCanvasWrap"></div>
           <div class="preview-badge">
-            <span class="preview-tag-label" id="previewTag">Mystery gift</span>
+            <span class="preview-tag-label" id="previewTag">December 25</span>
             <span>Drag to turn</span>
           </div>
         </div>
@@ -1643,8 +1633,8 @@
         activeTreeOwner = ownerName || '';
         const isPersonal = activeTreeSlug !== 'main' && activeTreeOwner;
         if (isPersonal) {
-          document.title = `${possessive(activeTreeOwner)} Little Lights`;
-          $('treeEyebrow').textContent = `${possessive(activeTreeOwner)} Keepsake Tree`;
+          document.title = `Happy Christmas from ${activeTreeOwner} — Little Lights`;
+          $('treeEyebrow').textContent = `Happy Christmas from ${activeTreeOwner}`;
           $('treeSubtitle').textContent = `Wrap a small gift and tuck it beneath ${possessive(activeTreeOwner)} tree. Every ribbon unties on December 25.`;
           $('makeOwnSub').textContent = `Your wish is under ${possessive(activeTreeOwner)} tree. Add your name to start your own & send the link to friends.`;
         } else {
@@ -2007,24 +1997,21 @@
         seal.style.setProperty('--modal-ribbon', safeHex(g.r || '#b63a43'));
         removeBtn.textContent = 'Remove gift';
 
-        const giftIndex = gifts.findIndex(x => x.id === g.id);
-        const giftLabel = giftIndex >= 0 ? `Mystery gift #${giftIndex + 1}` : 'A mystery gift';
-
         const showSealed = () => {
           seal.textContent = '✦';
-          kicker.textContent = 'Sealed keepsake';
-          title.textContent = giftLabel;
+          kicker.textContent = 'December 25';
+          title.textContent = 'Sealed until Christmas';
           msg.hidden = true;
           const remaining = OPEN.getTime() - Date.now();
           detail.textContent = remaining > 0
-            ? `Sealed until midnight on December\u00a025 · ${formatCountdown(remaining)} remaining.`
-            : 'Still sealed by the server until midnight on December\u00a025 (IST).';
+            ? `Opens in ${formatCountdown(remaining)}.`
+            : 'Still sealed until midnight on December\u00a025 (IST).';
           removeBtn.hidden = !isLocalMode;
         };
 
         const showOpened = text => {
           seal.textContent = '✦';
-          kicker.textContent = 'Opened for Christmas';
+          kicker.textContent = 'Happy Christmas';
           title.textContent = 'A wish for you';
           msg.textContent = text;
           msg.hidden = false;
@@ -2033,14 +2020,7 @@
           removeBtn.hidden = !isLocalMode;
         };
 
-        if (giftObj.decorative) {
-          seal.textContent = '✦';
-          kicker.textContent = 'Tree keepsake';
-          title.textContent = 'Decorative parcel';
-          msg.hidden = true;
-          detail.textContent = 'Just a little decorative box nestled by the trunk. Wrap your own gift to leave a message for December 25.';
-          removeBtn.hidden = true;
-        } else if (!open) {
+        if (!open) {
           showSealed();
         } else if (isLocalMode) {
           showOpened(g.m);
@@ -2048,7 +2028,7 @@
           // Server RLS enforces Dec 25 IST even if the local device clock changes
           seal.textContent = '✦';
           kicker.textContent = 'Untying ribbon...';
-          title.textContent = giftLabel;
+          title.textContent = 'December 25';
           msg.hidden = true;
           detail.textContent = 'Checking seal with the tree...';
           removeBtn.hidden = true;
@@ -2175,15 +2155,18 @@
 
       function formatShareInvite(ownerName, url) {
         const header = ownerName
-          ? `🎄 Leave a wish under ${possessive(ownerName)} Little Lights tree!`
-          : '🎄 Leave a wish under our Little Lights tree!';
-        return `${header}\nWrap a little gift — every ribbon unties on December 25.\n\n${url}`;
+          ? `🎄 Happy Christmas from ${ownerName}!`
+          : '🎄 Happy Christmas!';
+        const body = ownerName
+          ? `Leave a little wish under ${possessive(ownerName)} tree — it opens on December 25.`
+          : 'Leave a little wish under our Christmas tree — it opens on December 25.';
+        return `${header}\n${body}\n\n${url}`;
       }
 
       $('shareCurrentBtn').addEventListener('click', async () => {
         const url = buildTreeUrl(activeTreeSlug);
         const owner = activeTreeSlug !== 'main' ? activeTreeOwner : '';
-        const title = owner ? `${possessive(owner)} Little Lights` : 'Little Lights';
+        const title = owner ? `Happy Christmas from ${owner}` : 'Happy Christmas — Little Lights';
         const invite = formatShareInvite(owner, url);
         if (navigator.share) {
           try {
@@ -2195,8 +2178,8 @@
         }
         const ok = await copyTextSafe(invite);
         $('shareCurrentLabel').textContent = ok ? 'Copied!' : 'Copy failed';
-        setCaption(ok ? `Invite copied for ${title} — paste it to friends!` : url, false);
-        setTimeout(() => { $('shareCurrentLabel').textContent = 'Share'; }, 2200);
+        setCaption(ok ? 'Invite copied — send it to friends!' : url, false);
+        setTimeout(() => { $('shareCurrentLabel').textContent = 'Share tree'; }, 2200);
       });
 
       $('createTreeForm').addEventListener('submit', async e => {
@@ -2243,7 +2226,7 @@
           createdShareUrl = buildTreeUrl(finalSlug);
           $('createSeal').textContent = (name[0] || 'L').toUpperCase();
           $('shareTitle').textContent = `${possessive(name)} tree is ready!`;
-          $('shareInvitePreview').textContent = `🎄 Leave a wish under ${possessive(name)} Little Lights tree!\nWrap a little gift — every ribbon unties on December 25.`;
+          $('shareInvitePreview').textContent = `🎄 Happy Christmas from ${name}!\nLeave a little wish under ${possessive(name)} tree — it opens on December 25.`;
           $('shareLinkText').textContent = createdShareUrl;
           $('openTreeLink').setAttribute('href', `?tree=${encodeURIComponent(finalSlug)}`);
           $('createStepForm').hidden = true;
@@ -2275,11 +2258,11 @@
 
       $('nativeShareBtn').addEventListener('click', async () => {
         if (!createdShareUrl) return;
-        const text = `🎄 Leave a wish under ${possessive(createdOwnerName)} Little Lights tree!\nWrap a little gift — every ribbon unties on December 25.`;
+        const text = `🎄 Happy Christmas from ${createdOwnerName}!\nLeave a little wish under ${possessive(createdOwnerName)} tree — it opens on December 25.`;
         if (navigator.share) {
           try {
             await navigator.share({
-              title: `${possessive(createdOwnerName)} Little Lights`,
+              title: `Happy Christmas from ${createdOwnerName}`,
               text,
               url: createdShareUrl
             });
@@ -2312,46 +2295,8 @@
         }
       }
 
-      // Build gift chips rail
-      function renderGiftRail() {
-        const rail = $('giftRail');
-        rail.textContent = '';
-        if (!gifts.length) {
-          const p = document.createElement('p');
-          p.className = 'rail-empty';
-          p.textContent = 'No gifts yet — be the first to place one below.';
-          rail.appendChild(p);
-          return;
-        }
-
-        gifts.forEach((g, idx) => {
-          const chip = document.createElement('button');
-          chip.type = 'button';
-          chip.className = 'gift-chip' + (selectedGiftId === g.id ? ' active' : '');
-          chip.dataset.id = g.id;
-
-          const sw = document.createElement('span');
-          sw.className = 'chip-swatch';
-          sw.style.backgroundColor = safeHex(g.c);
-          sw.style.setProperty('--ribbon-color', safeHex(g.r));
-
-          const nm = document.createElement('span');
-          nm.className = 'chip-name';
-          nm.textContent = `Gift ${idx + 1}`;
-
-          chip.append(sw, nm);
-          chip.addEventListener('click', () => {
-            selectedGiftId = g.id;
-            renderGiftRail();
-            if (sceneAPI) {
-              sceneAPI.focusGiftById(g.id, idx, chip);
-            } else {
-              openKeepsake({ gift: g, decorative: false }, chip);
-            }
-          });
-          rail.appendChild(chip);
-        });
-      }
+      // Gift rail removed per user preference (no text list of gifts under tree)
+      function renderGiftRail() {}
 
       // 3D Scene API handle
       let sceneAPI = null;
@@ -3139,43 +3084,38 @@
           return root;
         }
 
-        // 3 starter decorative keepsake boxes spaced 120° apart beneath the blush skirt (zero clipping)
+        // Real gifts only (no decorative starter parcels)
         const interactiveMeshes = [];
-        [
-          { c: '#a4bfa4', r: '#d88e99', s: 'tall', p: 'dots', a: 2.32 },
-          { c: '#bf5e64', r: '#e5be68', s: 'cube', p: 'plaid', a: 0.26 },
-          { c: '#eab7bc', r: '#fbf4ec', s: 'round', p: 'stripes', a: 4.42 }
-        ].forEach(d => {
-          const rad = 1.62;
-          const box = createGiftBox(d, { decorative: true });
-          box.scale.setScalar(0.74);
-          box.position.set(Math.sin(d.a) * rad, 0, Math.cos(d.a) * rad);
-          box.rotation.y = d.a;
-          box.userData.angle = d.a;
-          world.add(box);
-          interactiveMeshes.push(box);
-        });
-
         let userGiftMeshes = [];
 
-        // Collision-free 3-ring concentric gift placement strictly inside SKIRT_R = 4.02
-        const RINGS = [
-          { r: 2.34, cap: 10, offset: 0.0 },
-          { r: 2.86, cap: 13, offset: Math.PI / 13 },
-          { r: 3.38, cap: 16, offset: Math.PI / 10 }
+        // Front-facing semi-circular arc placement (center-outward so gifts always frame the front of the tree)
+        function frontArcAngles(count, maxRad) {
+          if (count <= 1) return [0];
+          const raw = [];
+          for (let i = 0; i < count; i++) {
+            raw.push(-maxRad + (i / (count - 1)) * maxRad * 2);
+          }
+          // Sort center-outward so the first gift lands dead-center in front
+          return raw.sort((a, b) => Math.abs(a) - Math.abs(b) || a - b);
+        }
+
+        const FRONT_ARCS = [
+          { r: 2.34, angles: frontArcAngles(5, 0.94) },
+          { r: 2.94, angles: frontArcAngles(7, 1.08) },
+          { r: 3.50, angles: frontArcAngles(9, 1.12) },
+          { r: 2.94, angles: [-1.52, 1.52, -1.94, 1.94] },
+          { r: 3.50, angles: [-1.54, 1.54, -1.92, 1.92, -2.30, 2.30, -2.68, 2.68, Math.PI] }
         ];
 
-        function ringSlot(idx) {
+        function frontSlot(idx) {
           let rem = idx;
-          for (const ring of RINGS) {
-            if (rem < ring.cap) {
-              const a = (rem / ring.cap) * Math.PI * 2 + ring.offset;
-              return { r: ring.r, a };
+          for (const arc of FRONT_ARCS) {
+            if (rem < arc.angles.length) {
+              return { r: arc.r, a: arc.angles[rem] };
             }
-            rem -= ring.cap;
+            rem -= arc.angles.length;
           }
-          const last = RINGS[RINGS.length - 1];
-          return { r: last.r, a: (rem / last.cap) * Math.PI * 2 };
+          return { r: 3.50, a: (idx * 0.45) % 2 - 1 };
         }
 
         function syncGifts(list, newestId = null) {
@@ -3192,10 +3132,11 @@
           visible.forEach((g, i) => {
             const isNew = newestId && g.id === newestId;
             const box = createGiftBox(g, { decorative: false, animateIn: isNew });
-            const slot = ringSlot(i);
+            const slot = frontSlot(i);
             box.position.set(Math.sin(slot.a) * slot.r, 0, Math.cos(slot.a) * slot.r);
-            box.rotation.y = slot.a;
-            box.userData.angle = slot.a;
+            // Keep gifts angled warmly toward the viewer
+            box.rotation.y = slot.a * 0.25;
+            box.userData.angle = 0;
             if (isNew) {
               box.position.y = 0.85;
               triggerSparkles(box.position);
@@ -3372,7 +3313,7 @@
             setCaption(
               opened
                 ? (ud.gift.m || 'Opening this wish...')
-                : 'A mystery gift. It opens on December 25.'
+                : 'Sealed until December 25.'
             );
           } else {
             setCaption('A decorative keepsake under the tree.', true);
@@ -3484,7 +3425,7 @@
           starHaloEve.material.opacity = lerp(0, 0.65 + (prefersReducedMotion ? 0 : Math.sin(elapsed * 1.8) * 0.1), themeMix);
           gl.toneMappingExposure = lerp(1.03, 1.08, themeMix);
 
-          // Turntable rotation + focus easing
+          // Keep tree still and facing front (no auto-rotation); gently damp manual drag only
           if (activePtr == null) {
             if (focusAngle != null) {
               const delta = shortestAngleDelta(world.rotation.y, focusAngle);
@@ -3492,8 +3433,8 @@
               vel *= 0.8;
               if (Math.abs(delta) < 0.01) focusAngle = null;
             } else {
-              world.rotation.y += vel + (prefersReducedMotion ? 0 : 0.09 * dt);
-              vel *= Math.pow(0.04, dt);
+              world.rotation.y += vel;
+              vel *= Math.pow(0.02, dt);
             }
           }
 
@@ -3569,14 +3510,14 @@
 
           gl.render(scene, cam);
 
-          // Render preview gift
+          // Render preview gift (still by default; smoothly responds to manual drag)
           if (prevGL && prevBox) {
             if (prevScene.userData.pedMat) {
               prevScene.userData.pedMat.color.copy(prevScene.userData.dayPedCol).lerp(prevScene.userData.evePedCol, themeMix);
             }
             if (prevDragX == null) {
-              prevBox.rotation.y += prevVel + (prefersReducedMotion ? 0 : 0.45 * dt);
-              prevVel *= Math.pow(0.05, dt);
+              prevBox.rotation.y += prevVel;
+              prevVel *= Math.pow(0.03, dt);
             }
             prevGL.render(prevScene, prevCam);
           }
@@ -3644,7 +3585,7 @@
 
           isLocalMode = false;
           gifts = (data || []).map(row => sanitizeGift(row, row.id)).filter(Boolean);
-          $('storageNote').textContent = activeTreeSlug === 'main' ? 'Shared tree' : 'Personal tree';
+          if ($('storageNote')) $('storageNote').textContent = activeTreeSlug === 'main' ? 'Shared tree' : 'Personal tree';
           onGiftsUpdated();
 
           if (notFoundSlug) {
@@ -3653,7 +3594,7 @@
             setCaption(
               activeTreeOwner
                 ? `Be the first to place a gift under ${possessive(activeTreeOwner)} tree.`
-                : 'Drag to turn the tree · Wrap the first gift below.',
+                : 'Wrap the first gift below.',
               true
             );
           }
@@ -3666,13 +3607,13 @@
                 const incoming = sanitizeGift(payload.new, payload.new?.id);
                 if (incoming && mergeGiftSorted(incoming)) {
                   onGiftsUpdated(incoming.id);
-                  setCaption('A new mystery gift just appeared under the tree.');
+                  setCaption('A new gift just arrived under the tree.');
                   if (soundEnabled) playPlaceChime();
                 }
               }
             )
             .subscribe(status => {
-              if (status === 'SUBSCRIBED') {
+              if (status === 'SUBSCRIBED' && $('storageNote')) {
                 $('storageNote').textContent = activeTreeSlug === 'main' ? 'Live shared tree' : 'Live personal tree';
               }
             });
@@ -3687,10 +3628,10 @@
             applyTreeHeader(activeTreeSlug, '');
           }
           gifts = loadLocalGifts(activeTreeSlug);
-          $('storageNote').textContent = 'Offline · saved on device';
+          if ($('storageNote')) $('storageNote').textContent = 'Offline · saved on device';
           onGiftsUpdated();
           if (gifts.length === 0) {
-            setCaption('Drag to turn the tree · Wrap the first gift below.', true);
+            setCaption('Wrap the first gift below.', true);
           }
         }
       })();
@@ -3737,7 +3678,7 @@
               : 'Wrapped & placed on the shared tree!';
             setCaption(isOpenYet()
               ? 'A new wish is under the tree — tap to untie it.'
-              : 'A mystery gift is tucked under the tree — sealed until December 25.');
+              : 'Tucked under the tree — opens on December 25.');
           } else {
             const t = Date.now();
             const g = {
@@ -3756,7 +3697,7 @@
             notice.textContent = 'Wrapped & saved on this device.';
             setCaption(isOpenYet()
               ? 'A new wish is under the tree — tap to open it.'
-              : 'A mystery gift is tucked under the tree — sealed until December 25.');
+              : 'Tucked under the tree — opens on December 25.');
           }
           notice.classList.add('ok');
           $('makeOwnBanner').hidden = false;
@@ -3766,7 +3707,7 @@
           msgInput.value = '';
           $('nameCount').textContent = '0 / 30';
           $('msgCount').textContent = '0 / 200';
-          $('previewTag').textContent = 'Mystery gift';
+          $('previewTag').textContent = 'December 25';
           syncBoxColor(state.c);
           syncRibbonColor(state.r);
         } catch (err) {
