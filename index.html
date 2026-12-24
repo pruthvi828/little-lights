@@ -1007,6 +1007,69 @@
       font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
     }
 
+    .saved-trees-list {
+      display: grid;
+      gap: 8px;
+      text-align: left;
+      margin: 4px 0 14px;
+    }
+
+    .saved-tree-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid var(--card-border);
+      background: var(--input-bg);
+    }
+
+    .saved-tree-info {
+      min-width: 0;
+    }
+
+    .saved-tree-name {
+      display: block;
+      font: 500 14px/1.25 'Jost', sans-serif;
+      color: var(--fg);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .saved-tree-meta {
+      display: block;
+      font-size: 12px;
+      color: var(--dim);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .saved-tree-actions {
+      display: inline-flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .my-tree-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 12px 0 10px;
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--dim);
+    }
+
+    .my-tree-divider::before,
+    .my-tree-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--card-border);
+    }
+
     .share-invite-preview {
       margin: 0;
       font: 400 13px/1.5 'Jost', sans-serif;
@@ -1469,6 +1532,13 @@
           <span class="hint-note">Tap a gift to open on December 25</span>
         </p>
         <div style="margin-top:8px;display:flex;justify-content:center;gap:8px;flex-wrap:wrap">
+          <button type="button" class="mini-link-btn" id="myTreeBtn" title="Open or check your personal tree">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 3l6 8h-3l4 6H5l4-6H6l6-8Z"/>
+              <path d="M12 17v4"/>
+            </svg>
+            <span>My tree</span>
+          </button>
           <button type="button" class="mini-link-btn" id="shareCurrentBtn" title="Share this tree link">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
@@ -1639,6 +1709,7 @@
             <p class="form-notice" id="createNotice" role="alert" aria-live="polite"></p>
             <button type="submit" class="submit-btn" id="createSubmitBtn">Create my tree</button>
           </form>
+          <button type="button" class="share-btn-link" id="switchToMyTreeBtn" style="margin-top:10px">Already made a tree? Check yours →</button>
         </div>
 
         <div id="createStepShare" hidden>
@@ -1665,6 +1736,31 @@
             <button type="button" class="share-btn-link" id="copyShareBtn">Copy link only</button>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- My Tree Lookup Modal -->
+  <div class="keepsake-backdrop" id="myTreeBackdrop" aria-hidden="true" inert>
+    <div class="keepsake-card" role="dialog" aria-modal="true" aria-labelledby="myTreeTitle">
+      <div class="keepsake-ribbon" style="background:#3a6b4c;--modal-ribbon:#e5be68"></div>
+      <button type="button" class="modal-x" id="myTreeX" aria-label="Close">&times;</button>
+      <div class="keepsake-body">
+        <div class="wax-seal" style="--modal-ribbon:#3a6b4c" aria-hidden="true">✦</div>
+        <p class="keepsake-kicker">Check your wishes</p>
+        <h3 class="keepsake-title" id="myTreeTitle">Your tree</h3>
+
+        <div id="savedTreesWrap" hidden>
+          <div class="saved-trees-list" id="savedTreesList"></div>
+          <div class="my-tree-divider">Or open another</div>
+        </div>
+
+        <form class="create-form" id="findTreeForm" novalidate>
+          <input class="field" id="findTreeInput" placeholder="Paste your tree link or ID" aria-label="Tree link or ID" autocomplete="off" spellcheck="false" required>
+          <input class="field code-input" id="findTreeCodeInput" placeholder="Owner code (optional)" aria-label="Owner access code" maxlength="10" autocomplete="off" autocapitalize="characters" spellcheck="false">
+          <p class="form-notice" id="findTreeNotice" role="alert" aria-live="polite"></p>
+          <button type="submit" class="submit-btn" id="findTreeSubmitBtn">Open my tree</button>
+        </form>
       </div>
     </div>
   </div>
@@ -1701,7 +1797,36 @@
       const STORAGE_KEY = 'little-lights-gifts-v1';
       const LOCAL_TREES_KEY = 'little-lights-trees-v1';
       const OWNER_CODES_KEY = 'little-lights-owner-codes-v1';
+      const OWNER_TREES_KEY = 'little-lights-owner-trees-v1';
       const THEME_KEY = 'little-lights-theme-v1';
+
+      function loadSavedOwnerTrees() {
+        try {
+          const parsed = JSON.parse(safeReadLS(OWNER_TREES_KEY) || '[]');
+          return Array.isArray(parsed) ? parsed.filter(t => t && t.slug) : [];
+        } catch { return []; }
+      }
+
+      function saveOwnerTreeEntry(slug, ownerName) {
+        if (!slug || slug === 'main') return;
+        const list = loadSavedOwnerTrees().filter(t => t.slug !== slug);
+        list.unshift({ slug, owner_name: String(ownerName || 'My tree').slice(0, 30), created_at: Date.now() });
+        safeWriteLS(OWNER_TREES_KEY, JSON.stringify(list.slice(0, 12)));
+      }
+
+      function extractTreeSlug(raw) {
+        const val = String(raw || '').trim();
+        if (!val) return '';
+        try {
+          if (val.includes('://') || val.includes('?tree=')) {
+            const u = new URL(val, window.location.href);
+            const param = (u.searchParams.get('tree') || '').trim().toLowerCase();
+            if (/^[a-z0-9][a-z0-9-]{0,47}$/.test(param)) return param;
+          }
+        } catch { /* fall through */ }
+        const cleaned = val.replace(/^.*[?&]tree=/i, '').replace(/[&#].*$/, '').trim().toLowerCase();
+        return /^[a-z0-9][a-z0-9-]{0,47}$/.test(cleaned) ? cleaned : '';
+      }
 
       function loadOwnerCodes() {
         try { return JSON.parse(safeReadLS(OWNER_CODES_KEY) || '{}') || {}; } catch { return {}; }
@@ -2238,6 +2363,178 @@
           if ($('keepsakeBackdrop').classList.contains('open')) closeKeepsake();
           if ($('createBackdrop').classList.contains('open')) closeCreateModal();
           if ($('ownerCodeBackdrop').classList.contains('open')) closeUnlockModal();
+          if ($('myTreeBackdrop').classList.contains('open')) closeMyTreeModal();
+        }
+      });
+
+      // My Tree lookup modal
+      let lastMyTreeTrigger = null;
+
+      async function renderSavedTreesList() {
+        const wrap = $('savedTreesWrap');
+        const listEl = $('savedTreesList');
+        const saved = loadSavedOwnerTrees();
+        if (!saved.length) {
+          wrap.hidden = true;
+          listEl.textContent = '';
+          return;
+        }
+        wrap.hidden = false;
+        listEl.textContent = '';
+
+        saved.forEach(entry => {
+          const item = document.createElement('div');
+          item.className = 'saved-tree-item';
+
+          const info = document.createElement('div');
+          info.className = 'saved-tree-info';
+
+          const nameEl = document.createElement('span');
+          nameEl.className = 'saved-tree-name';
+          nameEl.textContent = `${possessive(entry.owner_name)} tree`;
+
+          const metaEl = document.createElement('span');
+          metaEl.className = 'saved-tree-meta';
+          metaEl.textContent = sb && !isLocalMode ? 'Checking gifts...' : entry.slug;
+
+          info.append(nameEl, metaEl);
+
+          const actions = document.createElement('div');
+          actions.className = 'saved-tree-actions';
+
+          const copyBtn = document.createElement('button');
+          copyBtn.type = 'button';
+          copyBtn.className = 'mini-link-btn';
+          copyBtn.textContent = 'Copy';
+          copyBtn.addEventListener('click', async () => {
+            const url = buildTreeUrl(entry.slug);
+            const ok = await copyTextSafe(formatShareInvite(entry.owner_name, url));
+            copyBtn.textContent = ok ? 'Copied!' : 'Copy';
+            setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1800);
+          });
+
+          const openLink = document.createElement('a');
+          openLink.className = 'mini-link-btn';
+          openLink.href = `?tree=${encodeURIComponent(entry.slug)}`;
+          openLink.style.textDecoration = 'none';
+          openLink.style.background = 'var(--accent)';
+          openLink.style.color = 'var(--accent-fg)';
+          openLink.style.borderColor = 'transparent';
+          openLink.textContent = 'Open';
+
+          actions.append(copyBtn, openLink);
+          item.append(info, actions);
+          listEl.appendChild(item);
+
+          if (sb && !isLocalMode) {
+            sb.from('gifts')
+              .select('id', { count: 'exact', head: true })
+              .eq('tree_slug', entry.slug)
+              .then(({ count, error }) => {
+                if (!error && typeof count === 'number') {
+                  metaEl.textContent = `${plural(count, 'gift')} · ${entry.slug}`;
+                } else {
+                  metaEl.textContent = entry.slug;
+                }
+              });
+          } else {
+            const localCount = loadLocalGifts(entry.slug).length;
+            metaEl.textContent = `${plural(localCount, 'gift')} · local`;
+          }
+        });
+      }
+
+      function openMyTreeModal(triggerEl) {
+        lastMyTreeTrigger = triggerEl || document.activeElement;
+        $('findTreeNotice').textContent = '';
+        $('findTreeNotice').classList.remove('ok');
+        $('findTreeInput').value = '';
+        $('findTreeCodeInput').value = '';
+        renderSavedTreesList();
+        const modal = $('myTreeBackdrop');
+        modal.removeAttribute('inert');
+        modal.classList.add('open');
+        modal.setAttribute('aria-hidden', 'false');
+        setTimeout(() => $('findTreeInput').focus({ preventScroll: true }), 40);
+      }
+
+      function closeMyTreeModal() {
+        const modal = $('myTreeBackdrop');
+        if (lastMyTreeTrigger && typeof lastMyTreeTrigger.focus === 'function' && !modal.contains(lastMyTreeTrigger)) {
+          lastMyTreeTrigger.focus({ preventScroll: true });
+        } else if (document.activeElement && modal.contains(document.activeElement)) {
+          document.activeElement.blur();
+        }
+        modal.classList.remove('open');
+        modal.setAttribute('aria-hidden', 'true');
+        modal.setAttribute('inert', '');
+      }
+
+      $('myTreeBtn').addEventListener('click', e => openMyTreeModal(e.currentTarget));
+      $('switchToMyTreeBtn').addEventListener('click', () => {
+        closeCreateModal();
+        openMyTreeModal($('myTreeBtn'));
+      });
+      $('myTreeX').addEventListener('click', closeMyTreeModal);
+      $('myTreeBackdrop').addEventListener('click', e => {
+        if (e.target === $('myTreeBackdrop')) closeMyTreeModal();
+      });
+      $('findTreeInput').addEventListener('input', () => {
+        if ($('findTreeNotice').textContent) { $('findTreeNotice').textContent = ''; $('findTreeNotice').classList.remove('ok'); }
+      });
+
+      $('findTreeForm').addEventListener('submit', async e => {
+        e.preventDefault();
+        const notice = $('findTreeNotice');
+        notice.classList.remove('ok');
+        const slug = extractTreeSlug($('findTreeInput').value);
+        const code = $('findTreeCodeInput').value.replace(/\s+/g, '').toUpperCase();
+
+        if (!slug) {
+          notice.textContent = 'Please paste a valid tree link or ID (e.g. name-ab12c).';
+          $('findTreeInput').focus();
+          return;
+        }
+
+        const btn = $('findTreeSubmitBtn');
+        btn.disabled = true;
+        try {
+          let ownerName = slug;
+          if (sb && !isLocalMode) {
+            const { data: treeRow, error: treeErr } = await sb
+              .from('trees')
+              .select('slug, owner_name')
+              .eq('slug', slug)
+              .maybeSingle();
+            if (treeErr) throw treeErr;
+            if (!treeRow) {
+              notice.textContent = 'We could not find a tree with that link or ID.';
+              return;
+            }
+            ownerName = treeRow.owner_name || slug;
+            if (code) {
+              const { data: ok, error: codeErr } = await sb.rpc('verify_tree_code', {
+                p_slug: slug,
+                p_code: code
+              });
+              if (codeErr) throw codeErr;
+              if (!ok) {
+                notice.textContent = "That owner code didn't match this tree.";
+                return;
+              }
+              saveOwnerCode(slug, code);
+            }
+          } else if (code) {
+            saveOwnerCode(slug, code);
+          }
+
+          if (slug !== 'main') saveOwnerTreeEntry(slug, ownerName);
+          window.location.href = slug === 'main' ? buildTreeUrl('main') : `?tree=${encodeURIComponent(slug)}`;
+        } catch (err) {
+          console.error('Find tree failed:', err);
+          notice.textContent = 'Could not check that tree right now. Please try again.';
+        } finally {
+          btn.disabled = false;
         }
       });
 
@@ -2307,6 +2604,7 @@
             }
           }
           saveOwnerCode(activeTreeSlug, code);
+          if (activeTreeOwner) saveOwnerTreeEntry(activeTreeSlug, activeTreeOwner);
           unlockedMessages.clear();
           refreshOwnerBadge();
           notice.textContent = isOpenYet()
@@ -2456,6 +2754,7 @@
           } else {
             $('ownerCodeBox').hidden = true;
           }
+          saveOwnerTreeEntry(finalSlug, name);
           $('createSeal').textContent = (name[0] || 'L').toUpperCase();
           $('shareTitle').textContent = `${possessive(name)} tree is ready!`;
           $('shareInvitePreview').textContent = `🎄 Happy Christmas from ${name}!\nLeave a little wish under ${possessive(name)} tree — it opens on December 25.`;
